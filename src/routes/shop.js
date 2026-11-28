@@ -132,6 +132,8 @@ router.post('/checkout', async (req, res, next) => {
     if (!/^\d{6}$/.test(c.pincode)) errors.push('Please enter a valid 6-digit PIN code.');
     const priced = shop.priceCart(cart, method);
     if (!priced.allOk) errors.push('Some items in your bag are no longer available in that quantity. Please update your bag.');
+    const codeErr = cart.coupon && require('../club').checkForBuyer(cart.coupon, c.phone);
+    if (codeErr) errors.push(codeErr);
     if (method === 'online' && !pay.enabled() && !pay.demo()) errors.push('Online payment is not available right now. Please choose cash on delivery.');
     c.phone = c.phone.replace(/\D/g, '').slice(-10);
     req.session.checkoutForm = c;
@@ -186,7 +188,14 @@ router.post('/pay/demo', (req, res) => {
 router.get('/order/:number', (req, res, next) => {
   const o = orders.byNumber(req.params.number);
   if (!o || o.token !== req.query.t) return next();
-  res.render('shop/order', { title: `Order ${o.number}`, o, statusLabel: orders.statusLabel });
+  let gift = null;
+  if (o.gift_code) {
+    const c = q.get('SELECT * FROM codes WHERE code = ?', o.gift_code);
+    if (c) { const m = JSON.parse(c.meta || '{}'); gift = { code: c.code, active: c.active, balance: c.balance, ...m,
+      send: shop.whatsappLink(m.toPhone || '', `🎁 ${m.to}, ${m.from} has sent you a The Nika gift coupon worth ${shop.inr(c.amount)}!${m.message ? ' "' + m.message + '"' : ''}\nCode: ${c.code}\nShop: ${res.locals.siteUrl}/shop — apply the code in your bag.`)
+        || 'https://wa.me/?text=' + encodeURIComponent(`🎁 ${m.to}, here's a The Nika gift coupon worth ${shop.inr(c.amount)} from ${m.from}! Code: ${c.code} — ${res.locals.siteUrl}/shop`) }; }
+  }
+  res.render('shop/order', { title: `Order ${o.number}`, o, gift, statusLabel: orders.statusLabel });
 });
 
 // ---- Other ----

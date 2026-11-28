@@ -48,7 +48,7 @@ function saveCart(cart) {
 
 function findCoupon(code) {
   if (!code) return null;
-  return activeOffers().find((o) => o.code && o.code === String(code).toUpperCase()) || null;
+  return activeOffers().find((o) => o.code && o.code === String(code).toUpperCase()) || require('./club').lookup(code);
 }
 function discountFor(offer, subtotal) {
   if (!offer || subtotal < (offer.min_order || 0)) return 0;

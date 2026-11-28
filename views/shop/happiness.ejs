@@ -1,0 +1,33 @@
+<%- include('../partials/head') %><%- include('../partials/header') %>
+<section class="hw-hero"><div class="wrap">
+  <p class="eyebrow">A little kindness, couriered</p>
+  <h1>The <em>Happiness</em> Wall</h1>
+  <p class="lead">Clothes you no longer wear can bring joy to children in orphanages and elders in old-age homes. Choose a home below, courier your clean, folded clothes to them directly — and we’ll thank you with a special <strong><%= st.happiness_pct || 15 %>% off</strong> coupon once the home receives them.</p>
+  <div class="hw-stats"><div><b><%= stats.donors %></b><span>kind hearts</span></div><div><b><%= stats.pieces %></b><span>clothes shared</span></div><div><b><%= homes.length %></b><span>homes we support</span></div></div>
+</div></section>
+<div class="wrap">
+  <section class="hw-steps"><div><span>1</span><b>Pick a home</b><p>See what they need right now.</p></div><div><span>2</span><b>Tell us</b><p>Fill the short form — we share the address & contact.</p></div><div><span>3</span><b>Courier it</b><p>Pack clean, folded clothes and send them directly.</p></div><div><span>4</span><b>Get thanked</b><p>Once received, you get a <%= st.happiness_pct || 15 %>% Nika coupon and a place on the wall.</p></div></section>
+
+  <div class="sh"><h2>Homes you can <em>help</em></h2></div>
+  <% if (!homes.length) { %><p class="empty">We’re adding partner homes — please check back soon or <a href="/pages/contact">write to us</a>.</p><% } %>
+  <div class="hw-homes"><% homes.forEach(h => { %><article><span class="tag-s"><%= h.kind === 'oldage' ? 'Old-age home' : h.kind === 'orphanage' ? 'Children’s home' : 'Home' %></span><h3><%= h.name %></h3><p class="muted"><%= h.city %></p><% if (h.about) { %><p><%= h.about %></p><% } %><% if (h.needs) { %><p><b>Needs now:</b> <%= h.needs %></p><% } %></article><% }) %></div>
+
+  <% if (homes.length) { %>
+  <div class="sh" id="pledge"><h2>Send <em>happiness</em></h2></div>
+  <% if (errors.length) { %><div class="alert"><%= errors.join(' ') %></div><% } %>
+  <form class="contact" method="post" action="/happiness" style="max-width:760px">
+    <input type="hidden" name="_csrf" value="<%= csrf %>"><div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <div class="two"><label>Your name<input class="f" name="name" required value="<%= form.name || '' %>"></label><label>Mobile (WhatsApp)<input class="f" name="phone" required inputmode="tel" value="<%= form.phone || '' %>"></label></div>
+    <div class="two"><label>Your city<input class="f" name="city" value="<%= form.city || '' %>"></label>
+      <label>Send to<select class="f" name="home_id" required><option value="">Choose a home</option><% homes.forEach(h => { %><option value="<%= h.id %>" <%= form.home_id == h.id ? 'selected' : '' %>><%= h.name %> — <%= h.city %></option><% }) %></select></label></div>
+    <div class="two"><label>What are you sending?<input class="f" name="items" required placeholder="e.g. kids’ frocks, sarees, sweaters" value="<%= form.items || '' %>"></label><label>About how many pieces?<input class="f" name="pieces" type="number" min="1" max="999" value="<%= form.pieces || 5 %>"></label></div>
+    <label>A message for the wall (optional)<input class="f" name="message" maxlength="300" placeholder="e.g. For the little ones, with love" value="<%= form.message || '' %>"></label>
+    <label style="display:flex;gap:10px;align-items:center;font-weight:400"><input type="checkbox" name="show_on_wall" value="1" checked> Show my first name and city on the Happiness Wall</label>
+    <button class="btn accent" style="justify-self:start">Get the address & send</button>
+  </form><% } %>
+
+  <div class="sh"><h2>On the <em>wall</em></h2></div>
+  <% if (!wall.length) { %><p class="empty">Be the first name on our Happiness Wall 💛</p><% } %>
+  <div class="hw-wall"><% wall.forEach(w => { %><figure><blockquote><%= w.message || 'Shared with love.' %></blockquote><figcaption><b><%= w.name.split(' ')[0] %><%= w.city ? ', ' + w.city : '' %></b> sent <%= w.pieces %> pieces to <%= w.home %></figcaption></figure><% }) %></div>
+</div>
+<%- include('../partials/footer') %>

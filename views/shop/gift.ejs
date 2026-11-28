@@ -1,0 +1,21 @@
+<%- include('../partials/head') %><%- include('../partials/header') %>
+<div class="wrap page" style="max-width:820px">
+  <p class="eyebrow">Let them choose</p>
+  <h1>Gift <em class="script" style="font-size:1.2em">coupons</em></h1>
+  <p class="body" style="margin-bottom:20px">Send a The Nika gift coupon to someone you love — they pick the salwar set they like. The coupon code reaches you after payment, ready to forward on WhatsApp. Valid for 1 year, usable across several orders until the balance is used.</p>
+  <% if (errors.length) { %><div class="alert"><%= errors.join(' ') %></div><% } %>
+  <form class="contact" method="post" action="/gift">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <fieldset class="cf"><legend>Amount</legend><div class="gift-amts">
+      <% AMOUNTS.forEach(a => { %><label><input type="radio" name="amount" value="<%= a %>" <%= Number(form.amount) === a ? 'checked' : '' %>><span><%= inr(a) %></span></label><% }) %>
+      <label><input type="radio" name="amount" value="other" <%= form.amount && !AMOUNTS.includes(Number(form.amount)) ? 'checked' : '' %>><span>Other</span></label>
+      <input class="f" name="custom" type="number" min="200" max="50000" placeholder="₹ amount" style="max-width:140px" value="<%= form.amount && !AMOUNTS.includes(Number(form.amount)) ? form.amount : '' %>"></div></fieldset>
+    <div class="two"><label>For (their name)<input class="f" name="to" required value="<%= form.to || '' %>"></label><label>Their mobile (optional)<input class="f" name="to_phone" inputmode="tel" value="<%= form.to_phone || '' %>"></label></div>
+    <label>Your message (optional)<input class="f" name="message" maxlength="300" placeholder="Happy birthday! Pick something lovely 💛" value="<%= form.message || '' %>"></label>
+    <div class="two"><label>Your name<input class="f" name="from" required value="<%= form.from || '' %>"></label><label>Your mobile<input class="f" name="phone" required inputmode="tel" value="<%= form.phone || '' %>"></label></div>
+    <label>Your email (for the receipt)<input class="f" name="email" type="email" required value="<%= form.email || '' %>"></label>
+    <button class="btn accent" style="justify-self:start">Continue to payment</button>
+    <% if (payMode === 'demo') { %><span class="muted" style="font-size:13px">Payments are in practice mode — no money is charged.</span><% } %>
+  </form>
+</div>
+<%- include('../partials/footer') %>

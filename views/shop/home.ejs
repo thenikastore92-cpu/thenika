@@ -77,6 +77,12 @@
 </section>
 <% } %>
 
+<section class="wrap"><div class="sh" style="margin-top:70px"><h2>More than <em>shopping</em></h2></div>
+  <div class="hw-steps" style="grid-template-columns:repeat(3,1fr);margin-top:0">
+    <a href="/circle" style="color:inherit"><div style="height:100%"><span>🎁</span><b>Nika Circle</b><p>Refer friends and earn <%= inr(Number(st.ref_reward || 200)) %>. Birthday & anniversary treats — we even remind your husband.</p></div></a>
+    <a href="/gift" style="color:inherit"><div style="height:100%"><span>💌</span><b>Gift coupons</b><p>Let someone you love choose their own salwar set.</p></div></a>
+    <a href="/happiness" style="color:inherit"><div style="height:100%"><span>💛</span><b>Happiness Wall</b><p>Courier your old clothes to an orphanage or old-age home — get <%= st.happiness_pct || 15 %>% off as our thank-you.</p></div></a>
+  </div></section>
 <section class="wrap" id="newsletter"><div class="news">
   <div><h2>Get <em>first</em> look at new arrivals</h2><p>New designs sell out fast — join our list.</p></div>
   <% if (subscribed) { %><p role="status" style="margin:0">Thank you — you’re on the list ✨</p><% } else { %>

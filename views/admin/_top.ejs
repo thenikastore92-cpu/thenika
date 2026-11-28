@@ -13,6 +13,8 @@
   <% if (user.role === 'owner') { %><%- L('/admin/finance', 'Finance') %><% } %>
   <div class="grp">Catalogue</div>
   <%- L('/admin/products', 'Products') %><%- L('/admin/stock', 'Stock') %><%- L('/admin/collections', 'Collections') %><%- L('/admin/offers', 'Offers &amp; coupons') %><%- L('/admin/testimonials', 'Testimonials') %>
+  <div class="grp">Customers &amp; care</div>
+  <%- L('/admin/circle', 'Nika Circle', remDue || '') %><%- L('/admin/gifts', 'Gift coupons') %><%- L('/admin/happiness', 'Happiness Wall', donPending || '') %>
   <% if (user.role === 'owner') { %><div class="grp">Store</div><%- L('/admin/team', 'Staff') %><%- L('/admin/theme', 'Seasonal theme') %><%- L('/admin/settings', 'Settings &amp; pages') %><% } %>
   <a href="/" target="_blank" rel="noopener">View store ↗</a>
   <div class="me">Signed in as <strong style="color:#fff"><%= user.name %></strong><br><a href="/admin/account" style="padding:0;display:inline;text-decoration:underline">My password</a> ·

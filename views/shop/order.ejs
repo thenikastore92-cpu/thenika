@@ -3,6 +3,8 @@
   <div class="tick"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div>
   <h1 style="font-size:calc(42px * var(--hsize))">Thank you, <%= o.name.split(' ')[0] %>!</h1>
   <p class="lead">Your order <strong><%= o.number %></strong> is <%= o.pay_status === 'paid' ? 'paid and' : '' %> confirmed. We’ll send updates to <%= o.email %>.</p>
+  <% if (gift) { %><div class="giftbox"><% if (gift.active) { %><p class="eyebrow">Gift coupon for <%= gift.to %></p><b style="font-size:30px;letter-spacing:.12em;color:var(--accent)"><%= gift.code %></b><p class="muted">Balance <%= inr(gift.balance) %> · valid 1 year · use at checkout</p>
+    <a class="btn accent" href="<%= gift.send %>" target="_blank" rel="noopener"><span class="dot" style="background:#1F9D57"><%- IC.wa %></span>Send to <%= gift.to %> on WhatsApp</a><% } else { %><p>Your gift coupon will appear here once payment is confirmed.</p><% } %></div><% } %>
   <div class="receipt">
     <% o.items.forEach(it => { %><div class="row" style="justify-content:space-between;padding:6px 0"><span><%= it.name %> <span class="muted">· <%= [it.colour, it.size === 'Free Size' ? 'Unstitched' : it.size, 'Qty ' + it.qty].filter(Boolean).join(' · ') %></span></span><span><%= inr(it.total) %></span></div><% }) %>
     <dl style="display:grid;grid-template-columns:1fr auto;gap:6px;margin:12px 0 0;border-top:1px solid var(--line);padding-top:12px">

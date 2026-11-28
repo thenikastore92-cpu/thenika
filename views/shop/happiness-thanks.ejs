@@ -1,0 +1,22 @@
+<%- include('../partials/head') %><%- include('../partials/header') %>
+<div class="wrap page">
+  <p class="eyebrow">Reference <%= ref %></p>
+  <h1>Thank you, <%= f.name.split(' ')[0] %> 💛</h1>
+  <div class="contact" style="gap:8px">
+    <b>Please courier your clothes to:</b>
+    <div class="body" style="color:var(--ink)"><%= home.name %>
+<%= home.address || '' %>
+<%= home.city %><% if (home.contact || home.phone) { %>
+Contact: <%= [home.contact, home.phone].filter(Boolean).join(' · ') %><% } %></div>
+    <% if (home.needs) { %><p class="muted">They need most: <%= home.needs %></p><% } %>
+  </div>
+  <div class="body" style="margin-top:18px">Packing tips:
+• Send clean, washed and neatly folded clothes in good condition
+• Pack in a sturdy bag or box and write “Donation — <%= home.name %>” on it
+• Keep the courier receipt
+
+When you’ve sent it, share the courier name and tracking number with us. Once the home confirms, we’ll send your <%= st.happiness_pct || 15 %>% thank-you coupon on WhatsApp.</div>
+  <% if (waLink) { %><p style="margin-top:20px"><a class="btn accent" href="<%= waLink %>" target="_blank" rel="noopener"><span class="dot" style="background:#1F9D57"><%- IC.wa %></span>Send courier details on WhatsApp</a></p><% } %>
+  <p><a class="link" href="/happiness">Back to the Happiness Wall</a></p>
+</div>
+<%- include('../partials/footer') %>

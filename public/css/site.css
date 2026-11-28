@@ -233,7 +233,7 @@ details p{color:var(--muted);margin:10px 0 0;white-space:pre-line}
 .page h1{font-size:44px;margin-bottom:22px}
 .page .body{white-space:pre-line;color:var(--muted);font-size:16.5px}
 .site-f{margin-top:72px;border-top:1px solid var(--line);background:var(--tint)}
-.site-f .wrap{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:28px;padding-top:46px;padding-bottom:36px;font-size:14px;color:var(--muted)}
+.site-f .wrap{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;gap:28px;padding-top:46px;padding-bottom:36px;font-size:14px;color:var(--muted)}
 .site-f h3{font-family:var(--body);font-size:14px;font-weight:500;color:var(--ink);margin-bottom:12px}
 .site-f ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
 .copy{text-align:center;color:var(--muted);font-size:12.5px;padding:16px;border-top:1px solid var(--line);margin:0}
@@ -271,8 +271,34 @@ details p{color:var(--muted);margin:10px 0 0;white-space:pre-line}
 /* Contact / inquiry form */
 .contact{display:grid;gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:26px}
 .contact label{display:grid;gap:6px;font-size:14px;font-weight:500}
-.contact .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.contact .two{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:0}
 .contact textarea.f{min-height:120px;resize:vertical;font:inherit}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .ask{display:inline-flex;gap:6px;align-items:center;font-size:14px;color:var(--accent);font-weight:500}
 @media (max-width:700px){.contact .two{grid-template-columns:1fr}.contact{padding:18px}}
+
+/* Happiness Wall, Nika Circle, gift coupons */
+.hw-hero{background:var(--tint);padding:56px 0 44px;text-align:center}
+.hw-hero h1{font-size:52px}.hw-hero h1 em{font-family:var(--script);font-style:normal;font-weight:400;color:var(--accent);font-size:1.25em}
+.hw-hero .lead{margin:16px auto 24px;max-width:680px}
+.hw-stats{display:flex;justify-content:center;gap:40px;flex-wrap:wrap}.hw-stats b{display:block;font-size:30px;font-family:var(--head);color:var(--accent)}.hw-stats span{font-size:13px;color:var(--muted)}
+.hw-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:34px 0}
+.hw-steps>div{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px}
+.hw-steps span{display:inline-flex;width:40px;height:40px;border-radius:50%;background:var(--tint);color:var(--accent);align-items:center;justify-content:center;font-family:var(--head);font-size:20px;margin-bottom:8px}
+.hw-steps b{display:block}.hw-steps p{margin:4px 0 0;font-size:13.5px;color:var(--muted)}
+.hw-homes{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.hw-homes article{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px}.hw-homes h3{font-size:22px;margin:8px 0 2px}.hw-homes p{margin:6px 0;font-size:14px}
+.tag-s{display:inline-block;background:var(--tint);color:var(--accent);border-radius:999px;font-size:12px;padding:4px 10px;font-weight:500}
+.hw-wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-bottom:60px}
+.hw-wall figure{margin:0;background:var(--surface);border:1px dashed var(--accent);border-radius:16px;padding:18px}
+.hw-wall blockquote{margin:0 0 10px;font-family:var(--head);font-style:italic;font-size:17px}.hw-wall figcaption{font-size:13px;color:var(--muted)}
+.cf{border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:12px;margin:0}.cf legend{font-size:13.5px;color:var(--muted);padding:0 6px}
+.gift-amts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.gift-amts label{cursor:pointer}.gift-amts input[type=radio]{position:absolute;opacity:0}
+.gift-amts span{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:10px 18px;background:var(--surface)}
+.gift-amts input:checked+span{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
+.gift-amts input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.giftbox{border:2px dashed var(--accent);border-radius:18px;padding:22px;text-align:center;background:var(--tint)}
+@media (max-width:800px){.hw-steps{grid-template-columns:1fr 1fr}.hw-hero h1{font-size:38px}}
+.hw-steps a>div{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;transition:border-color .2s}.hw-steps a:hover>div{border-color:var(--accent)}
+@media (max-width:800px){.hw-steps[style*="repeat(3"]{grid-template-columns:1fr!important}}

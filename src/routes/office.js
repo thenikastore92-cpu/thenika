@@ -5,6 +5,7 @@ const C = require('../content');
 const shop = require('../shop');
 const { THEMES, ORDER, seasonFor, resolveTheme } = require('../themes');
 const wabot = require('../wabot');
+const club = require('../club');
 const router = express.Router();
 
 const go = (req, res, url, msg) => { if (msg) req.session.flash = msg; res.redirect(url); };
@@ -16,7 +17,7 @@ const ym = (s) => (/^\d{4}-\d{2}$/.test(String(s || '')) ? s : ymd().slice(0, 7)
 const INCOME_CATS = ['WhatsApp / phone sale', 'Shop / exhibition sale', 'Instagram sale', 'Other income'];
 const EXPENSE_CATS = ['Stock purchase', 'Courier & packing', 'Ads & marketing', 'Staff salary', 'Rent & utilities', 'Website & apps', 'Payment gateway fees', 'Other expense'];
 const MODES = ['UPI', 'Cash', 'Bank transfer', 'Card', 'Other'];
-const INQ_KINDS = { general: 'General question', product: 'Product question', order: 'Order help', bulk: 'Bulk / wholesale', stitching: 'Stitching request', return: 'Return / exchange' };
+const INQ_KINDS = { general: 'General question', product: 'Product question', order: 'Order help', bulk: 'Bulk / wholesale', stitching: 'Stitching request', return: 'Return / exchange', donation: 'Happiness Wall donation', referral: 'Referral reward to send' };
 const INQ_STATUS = [['new', 'New'], ['replied', 'Replied'], ['follow', 'Follow up'], ['closed', 'Closed']];
 const SALE = `pay_status IN ('paid','cod') AND status NOT IN ('cancelled','returned','awaiting_payment')`;
 
@@ -24,6 +25,8 @@ router.use((req, res, next) => {
   res.locals.newInquiries = q.get(`SELECT COUNT(*) n FROM inquiries WHERE status = 'new' AND kind != 'wa_click'`).n;
   res.locals.INQ_KINDS = INQ_KINDS;
   res.locals.waWaiting = q.get('SELECT COUNT(*) n FROM wa_chats WHERE needs_reply = 1').n;
+  res.locals.donPending = q.get(`SELECT COUNT(*) n FROM donations WHERE status IN ('pledged','shipped')`).n;
+  res.locals.remDue = club.dueReminders().filter((r) => !r.sent).length;
   next();
 });
 
@@ -151,6 +154,68 @@ router.post('/inquiries/:id', (req, res) => {
   log(req.user.id, 'updated inquiry', `#${i.id} ${i.name || ''}: ${status}`);
   go(req, res, '/admin/inquiries' + (req.body.f ? '?status=' + encodeURIComponent(req.body.f) : ''), 'Inquiry updated.');
 });
+
+// ---------- Happiness Wall ----------
+const DON_STATUS = [['pledged', 'Pledged'], ['shipped', 'Couriered'], ['received', 'Received by home'], ['thanked', 'Thanked'], ['cancelled', 'Cancelled']];
+router.get('/happiness', (req, res) => {
+  const edit = req.query.home ? q.get('SELECT * FROM homes WHERE id = ?', req.query.home) : null;
+  res.render('admin/happiness', { title: 'Happiness Wall', DON_STATUS, edit, s: settings(),
+    homes: q.all(`SELECT h.*, (SELECT COUNT(*) FROM donations d WHERE d.home_id = h.id AND d.status != 'cancelled') AS n FROM homes h ORDER BY h.name`),
+    list: q.all(`SELECT d.*, h.name AS home FROM donations d LEFT JOIN homes h ON h.id = d.home_id ORDER BY CASE d.status WHEN 'pledged' THEN 1 WHEN 'shipped' THEN 0 WHEN 'received' THEN 2 ELSE 3 END, d.id DESC LIMIT 300`),
+    waTo: (d) => d.reward_code ? shop.whatsappLink(d.phone, `Hi ${d.name.split(' ')[0]}! 💛 ${d.home} has received your clothes — thank you for spreading happiness. Here's a thank-you from The Nika: ${settings().happiness_pct}% off with code ${d.reward_code} (valid 30 days). https://thenikastore.in/shop`) : null });
+});
+router.post('/happiness/home', owner, (req, res) => {
+  const b = req.body, f = [String(b.name || '').trim().slice(0, 120), ['orphanage', 'oldage', 'other'].includes(b.kind) ? b.kind : 'other', String(b.city || '').trim().slice(0, 60),
+    String(b.address || '').trim().slice(0, 500), String(b.contact || '').trim().slice(0, 80), String(b.phone || '').trim().slice(0, 20), String(b.needs || '').trim().slice(0, 300), String(b.about || '').trim().slice(0, 500), b.is_live ? 1 : 0];
+  if (!f[0] || !f[2]) return go(req, res, '/admin/happiness', 'Enter at least the home’s name and city.');
+  if (b.id) q.run('UPDATE homes SET name=?, kind=?, city=?, address=?, contact=?, phone=?, needs=?, about=?, is_live=? WHERE id=?', ...f, b.id);
+  else q.run('INSERT INTO homes (name, kind, city, address, contact, phone, needs, about, is_live) VALUES (?,?,?,?,?,?,?,?,?)', ...f);
+  log(req.user.id, b.id ? 'updated home' : 'added home', f[0]);
+  go(req, res, '/admin/happiness', `${f[0]} saved.`);
+});
+router.post('/happiness/:id', (req, res) => {
+  const d = q.get('SELECT * FROM donations WHERE id = ?', req.params.id);
+  if (!d) return go(req, res, '/admin/happiness');
+  let status = DON_STATUS.some((x) => x[0] === req.body.status) ? req.body.status : d.status;
+  let code = d.reward_code;
+  if ((status === 'received' || status === 'thanked') && !code) {
+    code = club.rewardCode('Happiness Wall thank-you', Number(settings().happiness_pct) || 15, d.phone, null, 'SMILE');
+    status = 'thanked';
+  }
+  q.run(`UPDATE donations SET status=?, courier=?, tracking=?, note=?, show_on_wall=?, reward_code=?, updated_at=datetime('now') WHERE id=?`, status,
+    String(req.body.courier ?? d.courier ?? '').slice(0, 60), String(req.body.tracking ?? d.tracking ?? '').slice(0, 60), String(req.body.note ?? d.note ?? '').slice(0, 300),
+    req.body.show_on_wall ? 1 : 0, code, d.id);
+  log(req.user.id, 'updated donation', `D${d.id}: ${status}`);
+  go(req, res, '/admin/happiness', code && !d.reward_code ? `Thank-you coupon ${code} created — tap “Send coupon” to WhatsApp it to ${d.name}.` : 'Donation updated.');
+});
+
+// ---------- Nika Circle: members, referrals, reminders ----------
+router.get('/circle', (req, res) => {
+  const due = club.dueReminders();
+  res.render('admin/circle', { title: 'Nika Circle', due, s: settings(), nice: club.nice,
+    members: q.all(`SELECT m.*, (SELECT COUNT(*) FROM orders o WHERE o.coupon = m.ref_code AND o.pay_status IN ('paid','cod')) AS refs FROM members m ORDER BY m.id DESC LIMIT 500`),
+    rewards: q.all(`SELECT * FROM codes WHERE kind = 'reward' ORDER BY created_at DESC LIMIT 30`) });
+});
+router.post('/circle/remind', (req, res) => {
+  const r = club.dueReminders().find((x) => String(x.member.id) === req.body.member && x.kind === req.body.kind);
+  if (!r) return go(req, res, '/admin/circle', 'That reminder is no longer due.');
+  let code = r.sent && r.sent.code;
+  if (!code) {
+    code = club.rewardCode(`For ${r.reason}`, Number(settings().occasion_pct) || 10, null, r.member.id, 'LOVE');
+    q.run('INSERT OR IGNORE INTO reminders_sent (member_id, kind, year, code) VALUES (?,?,?,?)', r.member.id, r.kind, r.year, code);
+    log(req.user.id, 'sent reminder', `${r.member.name}: ${r.reason}`);
+  }
+  const link = shop.whatsappLink(r.to, r.text(code));
+  if (wabot.live()) { wabot.send(r.to, { text: r.text(code) }, req.user.id); return go(req, res, '/admin/circle', `Reminder sent on WhatsApp to ${r.toName || r.to}.`); }
+  res.redirect(link);
+});
+router.post('/circle/settings', owner, (req, res) => {
+  for (const k of ['ref_friend_pct', 'ref_reward', 'occasion_pct', 'happiness_pct', 'reminder_days', 'code_days']) setSetting(k, String(int(req.body[k])));
+  log(req.user.id, 'updated rewards settings', '');
+  go(req, res, '/admin/circle', 'Reward settings saved.');
+});
+router.get('/gifts', (req, res) => res.render('admin/gifts', { title: 'Gift coupons',
+  gifts: q.all(`SELECT c.*, o.number, o.id AS oid, o.pay_status FROM codes c LEFT JOIN orders o ON o.gift_code = c.code WHERE c.kind = 'gift' ORDER BY c.created_at DESC LIMIT 300`).map((g) => ({ ...g, m: JSON.parse(g.meta || '{}') })) }));
 
 // ---------- WhatsApp inbox & bot ----------
 router.get('/whatsapp', (req, res) => {

@@ -1,0 +1,38 @@
+<%- include('_top') %>
+<div class="top"><div><h1>Nika Circle</h1><p class="sub">Customers who joined for referral rewards and special-day reminders. Send each reminder with one tap — a personal <%= s.occasion_pct %>% coupon is created automatically.</p></div><a class="btn" href="/circle" target="_blank" rel="noopener">Join page ↗</a></div>
+<section class="box"><h2>Reminders due — next <%= s.reminder_days %> days (<%= due.filter(d => !d.sent).length %> to send)</h2>
+  <% if (!due.length) { %><p class="muted">No birthdays or anniversaries coming up.</p><% } %>
+  <table><% due.forEach(r => { %><tr>
+    <td><strong><%= nice(r.date) %></strong><br><span class="muted" style="font-size:13px"><%= r.reason %></span></td>
+    <td>To <strong><%= r.toName || 'customer' %></strong> (<%= r.to %>)<br><span class="muted" style="font-size:13px">Member: <%= r.member.name %></span></td>
+    <td><% if (r.sent) { %><span class="pill p-live">Sent · <%= r.sent.code %></span><% } %>
+      <form method="post" action="/admin/circle/remind" style="display:inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="member" value="<%= r.member.id %>"><input type="hidden" name="kind" value="<%= r.kind %>"><button class="btn sm wa"><%= r.sent ? 'Open again' : 'Send on WhatsApp' %></button></form></td>
+  </tr><% }) %></table>
+</section>
+<section class="box"><h2>Members (<%= members.length %>)</h2>
+  <div style="overflow-x:auto"><table>
+    <thead><tr><th>Name</th><th>Referral code</th><th>Friends ordered</th><th>Birthday</th><th>Anniversary</th><th>Spouse</th><th>Daughters</th><th>Joined</th></tr></thead>
+    <tbody><% members.forEach(m => { const kids = JSON.parse(m.kids || '[]'); %><tr>
+      <td><strong><%= m.name %></strong><br><a href="tel:<%= m.phone %>"><%= m.phone %></a></td><td><code><%= m.ref_code %></code></td><td><%= m.refs %></td>
+      <td><%= m.birthday ? nice(m.birthday) : '—' %></td><td><%= m.anniversary ? nice(m.anniversary) : '—' %></td>
+      <td><%= m.spouse_name || '—' %><%= m.spouse_phone ? ' · ' + m.spouse_phone : '' %><%= m.spouse_birthday ? ' · 🎂 ' + nice(m.spouse_birthday) : '' %></td>
+      <td><%= kids.map(k => (k.name || 'Daughter') + ' 🎂 ' + nice(k.birthday)).join(', ') || '—' %></td><td class="muted" style="font-size:12px"><%= m.created_at.slice(0,10) %></td>
+    </tr><% }) %></tbody></table></div>
+</section>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr))">
+  <section class="box"><h2>Recent personal coupons</h2>
+    <% if (!rewards.length) { %><p class="muted">None yet.</p><% } %>
+    <table><% rewards.forEach(c => { %><tr><td><code><%= c.code %></code><br><span class="muted" style="font-size:12px"><%= c.label %></span></td><td><%= c.pct ? c.pct + '% off' : inr(c.amount) + ' off' %></td><td><span class="pill p-<%= c.used ? 'delivered' : 'pending' %>"><%= c.used ? 'Used' : 'Unused' %></span></td><td class="muted" style="font-size:12px">till <%= c.expires || '—' %></td></tr><% }) %></table>
+  </section>
+  <% if (user.role === 'owner') { %>
+  <form class="box" method="post" action="/admin/circle/settings"><input type="hidden" name="_csrf" value="<%= csrf %>"><h2>Reward settings</h2>
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">
+      <div class="fld"><label class="l" for="r1">Friend’s discount with a referral code (%)</label><input class="in" id="r1" name="ref_friend_pct" value="<%= s.ref_friend_pct %>"></div>
+      <div class="fld"><label class="l" for="r2">Reward to the referrer (₹ off)</label><input class="in" id="r2" name="ref_reward" value="<%= s.ref_reward %>"></div>
+      <div class="fld"><label class="l" for="r3">Birthday / anniversary coupon (%)</label><input class="in" id="r3" name="occasion_pct" value="<%= s.occasion_pct %>"></div>
+      <div class="fld"><label class="l" for="r4">Happiness Wall thank-you coupon (%)</label><input class="in" id="r4" name="happiness_pct" value="<%= s.happiness_pct %>"></div>
+      <div class="fld"><label class="l" for="r5">Remind how many days before</label><input class="in" id="r5" name="reminder_days" value="<%= s.reminder_days %>"></div>
+      <div class="fld"><label class="l" for="r6">Personal coupons valid for (days)</label><input class="in" id="r6" name="code_days" value="<%= s.code_days %>"></div>
+    </div><button class="btn pri">Save</button></form><% } %>
+</div>
+<%- include('_bottom') %>

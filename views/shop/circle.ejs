@@ -1,0 +1,34 @@
+<%- include('../partials/head') %><%- include('../partials/header') %>
+<div class="wrap page" style="max-width:860px">
+<% if (member) { %>
+  <p class="eyebrow">Welcome to Nika Circle</p>
+  <h1>You’re in, <%= member.name.split(' ')[0] %>! ✨</h1>
+  <div class="contact" style="text-align:center;gap:10px">
+    <span class="muted">Your referral code</span><b style="font-size:34px;letter-spacing:.12em;color:var(--accent)"><%= member.ref_code %></b>
+    <p class="muted" style="margin:0">Friends get <b><%= st.ref_friend_pct %>% off</b> their first order with your code. You get <b><%= inr(Number(st.ref_reward)) %> off</b> for every friend who orders.</p>
+    <a class="btn accent" style="justify-self:center" href="<%= shareLink %>" target="_blank" rel="noopener"><span class="dot" style="background:#1F9D57"><%- IC.wa %></span>Share with friends on WhatsApp</a>
+    <span class="muted" style="font-size:13px">Or share this link: <%= siteUrl %>/r/<%= member.ref_code %></span>
+  </div>
+  <p class="body" style="margin-top:20px">We’ll remind you — and your husband 😉 — before birthdays and anniversaries, with a special <%= st.occasion_pct %>% coupon each time.</p>
+  <p><a class="btn" href="/shop">Start shopping</a></p>
+<% } else { %>
+  <p class="eyebrow">Free to join</p>
+  <h1>Nika <em class="script" style="font-size:1.2em">Circle</em></h1>
+  <section class="hw-steps" style="margin:10px 0 26px"><div><span>🎁</span><b>Refer & earn</b><p>Friends get <%= st.ref_friend_pct %>% off; you get <%= inr(Number(st.ref_reward)) %> off for each order.</p></div><div><span>🎂</span><b>Birthday treats</b><p><%= st.occasion_pct %>% off for your birthday, every year.</p></div><div><span>💐</span><b>Anniversary nudges</b><p>We remind your husband before your birthday & anniversary — with a coupon to shop for you.</p></div><div><span>🎀</span><b>Daughters too</b><p>Reminders before your daughters’ birthdays.</p></div></section>
+  <% if (errors.length) { %><div class="alert"><%= errors.join(' ') %></div><% } %>
+  <form class="contact" method="post" action="/circle">
+    <input type="hidden" name="_csrf" value="<%= csrf %>"><div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <div class="two"><label>Your name<input class="f" name="name" required value="<%= form.name || '' %>"></label><label>Mobile (WhatsApp)<input class="f" name="phone" required inputmode="tel" value="<%= form.phone || '' %>"></label></div>
+    <div class="two"><label>Email (optional)<input class="f" name="email" type="email" value="<%= form.email || '' %>"></label><label>Your birthday<input class="f" name="birthday" type="date" value="<%= form.birthday || '' %>"></label></div>
+    <div class="two"><label>Wedding anniversary (optional)<input class="f" name="anniversary" type="date" value="<%= form.anniversary || '' %>"></label><label>Referral code from a friend (optional)<input class="f" name="referred_by" value="<%= form.referred_by || '' %>"></label></div>
+    <fieldset class="cf"><legend>Your husband / spouse (optional) — we’ll send him a reminder & coupon before your special days</legend>
+      <div class="two"><label>Name<input class="f" name="spouse_name" value="<%= form.spouse_name || '' %>"></label><label>His mobile (WhatsApp)<input class="f" name="spouse_phone" inputmode="tel" value="<%= form.spouse_phone || '' %>"></label></div>
+      <div class="two"><label>His birthday<input class="f" name="spouse_birthday" type="date" value="<%= form.spouse_birthday || '' %>"></label><span></span></div></fieldset>
+    <fieldset class="cf"><legend>Daughters’ birthdays (optional)</legend>
+      <% [0,1].forEach(i => { %><div class="two"><label>Name<input class="f" name="kid<%= i %>_name"></label><label>Birthday<input class="f" name="kid<%= i %>_birthday" type="date"></label></div><% }) %></fieldset>
+    <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400"><input type="checkbox" name="consent" value="1" required style="margin-top:4px"> I agree to receive reminders and offers from The Nika on WhatsApp, and confirm the people above are happy to be contacted. You can opt out any time.</label>
+    <button class="btn accent" style="justify-self:start">Join Nika Circle</button>
+  </form>
+<% } %>
+</div>
+<%- include('../partials/footer') %>

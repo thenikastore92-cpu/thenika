@@ -1,0 +1,11 @@
+<%- include('_top') %>
+<div class="top"><div><h1>Gift coupons</h1><p class="sub">Coupons customers bought for others. They become active once paid, and the balance goes down as the recipient shops.</p></div><a class="btn" href="/gift" target="_blank" rel="noopener">Gift page ↗</a></div>
+<div class="tbl"><table>
+  <thead><tr><th>Code</th><th>From → To</th><th>Value</th><th>Balance</th><th>Status</th><th>Order</th></tr></thead>
+  <tbody><% if (!gifts.length) { %><tr><td colspan="6" class="muted">No gift coupons yet.</td></tr><% } %>
+  <% gifts.forEach(g => { %><tr><td><code><%= g.code %></code></td><td><%= g.m.from %> → <strong><%= g.m.to %></strong><%= g.m.toPhone ? ' · ' + g.m.toPhone : '' %><% if (g.m.message) { %><br><span class="muted" style="font-size:13px">“<%= g.m.message %>”</span><% } %></td>
+    <td class="money"><%= inr(g.amount) %></td><td class="money"><%= inr(g.balance) %></td>
+    <td><span class="pill p-<%= g.active ? (g.balance > 0 ? 'live' : 'delivered') : 'pending' %>"><%= g.active ? (g.balance > 0 ? 'Active' : 'Fully used') : 'Awaiting payment' %></span></td>
+    <td><% if (g.oid) { %><a href="/admin/orders/<%= g.oid %>"><%= g.number %></a><% } %></td></tr><% }) %></tbody>
+</table></div>
+<%- include('_bottom') %>

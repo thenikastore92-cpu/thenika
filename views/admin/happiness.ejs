@@ -1,0 +1,40 @@
+<%- include('_top') %>
+<div class="top"><div><h1>Happiness Wall</h1><p class="sub">Partner homes, and people sending clothes to them. When a home confirms it received the clothes, mark it “Received” — a <%= s.happiness_pct %>% thank-you coupon is created for the donor.</p></div><a class="btn" href="/happiness" target="_blank" rel="noopener">View page ↗</a></div>
+<section class="box"><h2>Donations</h2>
+  <% if (!list.length) { %><p class="muted">No donations yet.</p><% } %>
+  <div style="overflow-x:auto"><table class="inq">
+    <thead><tr><th>Donor</th><th>Sending</th><th>To</th><th>Status &amp; courier</th></tr></thead>
+    <tbody><% list.forEach(d => { const w = waTo(d); %><tr>
+      <td><strong><%= d.name %></strong><br><a href="tel:<%= d.phone %>"><%= d.phone %></a><br><span class="muted" style="font-size:12px">D<%= d.id %> · <%= d.city || '' %> · <%= d.created_at.slice(0,10) %></span></td>
+      <td><%= d.pieces %> pcs — <%= d.items %><% if (d.message) { %><br><span class="muted" style="font-size:13px">“<%= d.message %>”</span><% } %></td>
+      <td><%= d.home %></td>
+      <td><form method="post" action="/admin/happiness/<%= d.id %>" style="display:grid;gap:6px;min-width:230px"><input type="hidden" name="_csrf" value="<%= csrf %>">
+        <select class="in sm" name="status" aria-label="Status"><% DON_STATUS.forEach(([k,l]) => { %><option value="<%= k %>" <%= d.status===k?'selected':'' %>><%= l %></option><% }) %></select>
+        <div class="row" style="gap:6px;flex-wrap:nowrap"><input class="in sm" name="courier" placeholder="Courier" value="<%= d.courier || '' %>" aria-label="Courier"><input class="in sm" name="tracking" placeholder="Tracking no." value="<%= d.tracking || '' %>" aria-label="Tracking"></div>
+        <label class="chk" style="font-size:13px"><input type="checkbox" name="show_on_wall" value="1" <%= d.show_on_wall ? 'checked' : '' %>> Show on wall</label>
+        <div class="row" style="gap:6px"><button class="btn sm">Save</button><% if (w) { %><a class="btn sm wa" href="<%= w %>" target="_blank" rel="noopener">Send coupon <%= d.reward_code %></a><% } %></div></form></td>
+    </tr><% }) %></tbody></table></div>
+</section>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr))">
+  <section class="box"><h2>Partner homes</h2>
+    <% if (!homes.length) { %><p class="muted">Add the orphanages and old-age homes you support.</p><% } %>
+    <table><% homes.forEach(h => { %><tr><td><strong><%= h.name %></strong><br><span class="muted" style="font-size:13px"><%= h.kind === 'oldage' ? 'Old-age home' : h.kind === 'orphanage' ? 'Orphanage' : 'Home' %> · <%= h.city %> · <%= h.n %> donations</span></td><td><span class="pill p-<%= h.is_live ? 'live' : 'hidden' %>"><%= h.is_live ? 'Shown' : 'Hidden' %></span></td><td><a href="?home=<%= h.id %>#homeform">Edit</a></td></tr><% }) %></table>
+  </section>
+  <% if (user.role === 'owner') { %>
+  <form class="box" id="homeform" method="post" action="/admin/happiness/home"><input type="hidden" name="_csrf" value="<%= csrf %>"><% if (edit) { %><input type="hidden" name="id" value="<%= edit.id %>"><% } %>
+    <h2><%= edit ? 'Edit ' + edit.name : 'Add a home' %></h2>
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">
+      <div class="fld"><label class="l" for="hn">Name</label><input class="in" id="hn" name="name" required value="<%= edit ? edit.name : '' %>"></div>
+      <div class="fld"><label class="l" for="hk">Type</label><select class="in" id="hk" name="kind"><% [['orphanage','Orphanage / children’s home'],['oldage','Old-age home'],['other','Other']].forEach(([k,l]) => { %><option value="<%= k %>" <%= edit && edit.kind===k?'selected':'' %>><%= l %></option><% }) %></select></div>
+      <div class="fld"><label class="l" for="hc">City</label><input class="in" id="hc" name="city" required value="<%= edit ? edit.city : '' %>"></div>
+      <div class="fld"><label class="l" for="hp">Phone</label><input class="in" id="hp" name="phone" value="<%= edit ? edit.phone : '' %>"></div>
+    </div>
+    <div class="fld"><label class="l" for="ha">Full courier address (shown to donors only after they fill the form)</label><textarea class="in" id="ha" name="address" style="min-height:70px"><%= edit ? edit.address : '' %></textarea></div>
+    <div class="fld"><label class="l" for="hco">Contact person</label><input class="in" id="hco" name="contact" value="<%= edit ? edit.contact : '' %>"></div>
+    <div class="fld"><label class="l" for="hne">What they need now</label><input class="in" id="hne" name="needs" placeholder="e.g. girls’ dresses age 6–12, sweaters, cotton sarees" value="<%= edit ? edit.needs : '' %>"></div>
+    <div class="fld"><label class="l" for="hab">About (one or two lines)</label><input class="in" id="hab" name="about" value="<%= edit ? edit.about : '' %>"></div>
+    <label class="chk fld"><input type="checkbox" name="is_live" value="1" <%= !edit || edit.is_live ? 'checked' : '' %>> Show on the Happiness Wall page</label>
+    <button class="btn pri">Save home</button><% if (edit) { %> <a class="btn" href="/admin/happiness">Cancel</a><% } %>
+  </form><% } %>
+</div>
+<%- include('_bottom') %>

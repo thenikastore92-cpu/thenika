@@ -26,6 +26,8 @@
   <% } %>
   <a class="stat" href="/admin/stock"><b><%= stockTotal.pieces %></b><span>Pieces in stock · <%= low.length %> running low</span></a>
   <a class="stat" href="/admin/offers"><b><%= liveOffers.length %></b><span>Offers running now</span></a>
+  <a class="stat" href="/admin/circle"><b><%= remDue %></b><span>Birthday / anniversary reminders to send</span></a>
+  <a class="stat" href="/admin/happiness"><b><%= donPending %></b><span>Happiness Wall donations to follow up</span></a>
   <% if (user.role === 'owner') { %><a class="stat" href="/admin/review"><b><%= pendingCount %></b><span>Waiting for your approval</span></a><% } %>
 </div>
 

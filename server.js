@@ -87,6 +87,7 @@ app.use((req, res, next) => {
 });
 
 app.use('/admin', require('./src/routes/admin'));
+app.use('/', require('./src/routes/extra'));
 app.use('/', require('./src/routes/shop'));
 
 app.use((req, res) => res.status(404).render('shop/message', { title: 'Page not found', heading: 'We couldn’t find that page', text: 'It may have moved, or the dress may be sold out.', link: ['/shop', 'Browse all dresses'] }));

@@ -26,7 +26,7 @@ function create(priced, c, payMethod, coupon) {
     priced.subtotal, priced.discount, priced.shipping, priced.codFee, priced.total, priced.offer ? priced.offer.code : null,
     payMethod, cod ? 'cod' : 'pending', cod ? 'placed' : 'awaiting_payment');
   const order = get(Number(r.lastInsertRowid));
-  if (cod) { applyStock(order); notify(order); }
+  if (cod) { applyStock(order); require('./club').onOrderConfirmed(order); notify(order); }
   return order;
 }
 
@@ -65,6 +65,7 @@ function markPaid(order, paymentId) {
   q.run(`UPDATE orders SET pay_status = 'paid', rzp_payment_id = ?, status = CASE WHEN status = 'awaiting_payment' THEN 'placed' ELSE status END,
          updated_at = datetime('now') WHERE id = ?`, paymentId || null, order.id);
   applyStock(order);
+  require('./club').onOrderConfirmed(get(order.id));
   notify(get(order.id));
 }
 // WhatsApp the customer when an order is placed or its status changes (only when the WhatsApp API is connected).
