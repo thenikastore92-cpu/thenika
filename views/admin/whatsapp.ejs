@@ -47,6 +47,16 @@
     <div class="fld"><label class="l" for="whr">Reply time shown to customers</label><input class="in" id="whr" name="wa_hours" value="<%= s.wa_hours %>"></div>
     <p class="muted" style="font-size:13px">Menu: <%= MENU.map(m => m[1]).join(' · ') %>. <%= hasTemplate ? 'Order-update template connected.' : 'Order updates outside a chat need an approved WhatsApp template (see setup guide).' %></p>
     <button class="btn pri">Save</button>
+  </form>
+  <form class="box" id="connect" method="post" action="/admin/whatsapp/connect" autocomplete="off"><input type="hidden" name="_csrf" value="<%= csrf %>"><h2>Connection to WhatsApp (Meta)</h2>
+    <p class="muted" style="margin-top:-6px;font-size:14px">Copy these from <strong>developers.facebook.com → your app → WhatsApp → API Setup</strong>. Paste them yourself; keys are stored on your server and never shown again.</p>
+    <div class="fld"><label class="l">1. Webhook URL (paste into Meta → WhatsApp → Configuration)</label><input class="in" readonly value="<%= siteUrl %>/webhooks/whatsapp" onclick="this.select()"></div>
+    <div class="fld"><label class="l">2. Verify token (paste into Meta, same screen)</label><input class="in" readonly value="<%= conn.verify %>" onclick="this.select()"></div>
+    <div class="fld"><label class="l" for="wpid">3. Phone number ID</label><input class="in" id="wpid" name="phone_id" value="<%= conn.phone_id %>" inputmode="numeric"></div>
+    <div class="fld"><label class="l" for="wtok">4. Access token <%= conn.has_token ? '(saved — leave blank to keep)' : '' %></label><input class="in" id="wtok" name="token" type="password" placeholder="<%= conn.has_token ? '••••••••' : 'EAAG…' %>"></div>
+    <div class="fld"><label class="l" for="wsec">5. App secret (App settings → Basic) <%= conn.has_secret ? '(saved — leave blank to keep)' : '' %></label><input class="in" id="wsec" name="app_secret" type="password" placeholder="<%= conn.has_secret ? '••••••••' : '' %>"></div>
+    <div class="fld"><label class="l" for="wtpl">Order-update template name (optional)</label><input class="in" id="wtpl" name="order_template" value="<%= conn.template %>" placeholder="order_update"></div>
+    <div class="row"><button class="btn pri">Save connection</button><% if (live) { %><button class="btn warn" name="disconnect" value="1" data-confirm="Disconnect the bot from WhatsApp?">Disconnect</button><% } %></div>
   </form><% } %>
 </div>
 <%- include('_bottom') %>

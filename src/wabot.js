@@ -6,13 +6,10 @@ const { q, settings } = require('./db');
 const shop = require('./shop');
 const orders = require('./orders');
 
-const TOKEN = process.env.WA_TOKEN || '';
-const PHONE_ID = process.env.WA_PHONE_ID || '';
-const APP_SECRET = process.env.WA_APP_SECRET || '';
-const VERIFY = process.env.WA_VERIFY_TOKEN || '';
-const ORDER_TEMPLATE = process.env.WA_ORDER_TEMPLATE || ''; // approved utility template: {{1}} name, {{2}} order no, {{3}} status
-const TEMPLATE_LANG = process.env.WA_TEMPLATE_LANG || 'en';
-const live = () => Boolean(TOKEN && PHONE_ID);
+// Keys can be set in the server's .env or pasted by the owner in Admin → WhatsApp → Connection (saved in the database).
+const cfg = (k) => settings()['wa_cfg_' + k] || process.env['WA_' + k.toUpperCase()] || '';
+if (!settings().wa_cfg_verify_token && !process.env.WA_VERIFY_TOKEN) q.run("INSERT OR IGNORE INTO settings (key, value) VALUES ('wa_cfg_verify_token', ?)", crypto.randomBytes(10).toString('hex'));
+const live = () => Boolean(cfg('token') && cfg('phone_id'));
 
 q.run(`CREATE TABLE IF NOT EXISTS wa_messages (id INTEGER PRIMARY KEY, phone TEXT NOT NULL, name TEXT, dir TEXT NOT NULL,
   body TEXT, kind TEXT, by_user INTEGER, wa_id TEXT, status TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')))`);
@@ -24,8 +21,8 @@ const last10 = (p) => String(p || '').replace(/\D/g, '').slice(-10);
 
 // ---------- Sending ----------
 async function api(body) {
-  const r = await fetch(`https://graph.facebook.com/v21.0/${PHONE_ID}/messages`, {
-    method: 'POST', headers: { Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'application/json' },
+  const r = await fetch(`https://graph.facebook.com/v21.0/${cfg('phone_id')}/messages`, {
+    method: 'POST', headers: { Authorization: `Bearer ${cfg('token')}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ messaging_product: 'whatsapp', ...body }),
   });
   const data = await r.json().catch(() => ({}));
@@ -50,10 +47,10 @@ async function send(phone, m, byUser) {
 }
 async function sendTemplate(phone, params, fallbackText) {
   const to = norm(phone);
-  if (!live() || !ORDER_TEMPLATE) return null;
+  if (!live() || !cfg('order_template')) return null;
   let status = 'sent', waId = null;
   try {
-    waId = await api({ to, type: 'template', template: { name: ORDER_TEMPLATE, language: { code: TEMPLATE_LANG },
+    waId = await api({ to, type: 'template', template: { name: cfg('order_template'), language: { code: cfg('template_lang') || 'en' },
       components: [{ type: 'body', parameters: params.map((t) => ({ type: 'text', text: String(t).slice(0, 200) })) }] } });
   } catch (e) { status = 'failed: ' + e.message.slice(0, 120); }
   q.run('INSERT INTO wa_messages (phone, dir, body, kind, wa_id, status) VALUES (?,?,?,?,?,?)', to, 'out', fallbackText, 'template', waId, status);
@@ -169,10 +166,11 @@ async function orderUpdate(o) {
 }
 
 function verifySignature(raw, header) {
-  if (!APP_SECRET) return false; // never accept webhook calls until the Meta app secret is configured
-  const exp = 'sha256=' + crypto.createHmac('sha256', APP_SECRET).update(raw).digest('hex');
+  const secret = cfg('app_secret');
+  if (!secret) return false; // never accept webhook calls until the Meta app secret is configured
+  const exp = 'sha256=' + crypto.createHmac('sha256', secret).update(raw).digest('hex');
   const a = Buffer.from(exp), b = Buffer.from(String(header || ''));
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
-module.exports = { live, send, incoming, orderUpdate, verifySignature, VERIFY, norm, MENU, hasTemplate: () => Boolean(ORDER_TEMPLATE) };
+module.exports = { live, send, incoming, orderUpdate, verifySignature, verifyToken: () => cfg('verify_token'), cfg, norm, MENU, hasTemplate: () => Boolean(cfg('order_template')) };

@@ -224,7 +224,8 @@ router.get('/whatsapp', (req, res) => {
   const cur = req.query.c ? q.get('SELECT * FROM wa_chats WHERE phone = ?', wabot.norm(req.query.c)) : null;
   const thread = cur ? q.all('SELECT m.*, u.name AS by_name FROM wa_messages m LEFT JOIN users u ON u.id = m.by_user WHERE m.phone = ? ORDER BY m.id', cur.phone) : [];
   const open = cur && cur.last_in && Date.now() - new Date(cur.last_in).getTime() < 24 * 3600e3;
-  res.render('admin/whatsapp', { title: 'WhatsApp', chats, cur, thread, open, live: wabot.live(), hasTemplate: wabot.hasTemplate(), s: settings(), MENU: wabot.MENU });
+  res.render('admin/whatsapp', { title: 'WhatsApp', chats, cur, thread, open, live: wabot.live(), hasTemplate: wabot.hasTemplate(), s: settings(), MENU: wabot.MENU,
+    conn: { phone_id: wabot.cfg('phone_id'), has_token: Boolean(wabot.cfg('token')), has_secret: Boolean(wabot.cfg('app_secret')), verify: wabot.verifyToken(), template: wabot.cfg('order_template') } });
 });
 router.post('/whatsapp/send', async (req, res) => {
   const phone = wabot.norm(req.body.phone), text = String(req.body.text || '').trim().slice(0, 4000);
@@ -247,6 +248,16 @@ router.post('/whatsapp/try', async (req, res) => {
   const site = process.env.SITE_URL || `${req.protocol}://${req.get('host')}`;
   await wabot.incoming({ phone, name: String(req.body.name || 'Test customer').slice(0, 60), text: String([].concat(req.body.text || []).find((t) => String(t).trim()) || 'Hi').slice(0, 1000), kind: 'text' }, site);
   res.redirect('/admin/whatsapp?c=' + phone + '#end');
+});
+router.post('/whatsapp/connect', owner, (req, res) => {
+  for (const k of ['phone_id', 'token', 'app_secret', 'order_template']) {
+    const v = String(req.body[k] || '').trim();
+    if (k === 'token' || k === 'app_secret') { if (v) setSetting('wa_cfg_' + k, v.slice(0, 600)); } // blank = keep the saved key
+    else setSetting('wa_cfg_' + k, v.replace(/[^\w-]/g, '').slice(0, 80));
+  }
+  if (req.body.disconnect) for (const k of ['phone_id', 'token', 'app_secret']) setSetting('wa_cfg_' + k, '');
+  log(req.user.id, req.body.disconnect ? 'disconnected WhatsApp' : 'updated WhatsApp connection', '');
+  go(req, res, '/admin/whatsapp#connect', req.body.disconnect ? 'WhatsApp disconnected — bot is back in practice mode.' : wabot.live() ? 'Connected — the bot now answers on real WhatsApp.' : 'Saved. Add both the Phone number ID and the access token to go live.');
 });
 router.post('/whatsapp/settings', owner, (req, res) => {
   setSetting('wa_bot', req.body.wa_bot ? '1' : '0');

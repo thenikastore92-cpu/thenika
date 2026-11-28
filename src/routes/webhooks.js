@@ -24,7 +24,7 @@ router.post('/razorpay', express.raw({ type: '*/*', limit: '1mb' }), (req, res) 
 // WhatsApp Cloud API webhook (Meta). Verification handshake + incoming customer messages.
 const wabot = require('../wabot');
 router.get('/whatsapp', (req, res) => {
-  if (wabot.VERIFY && req.query['hub.mode'] === 'subscribe' && req.query['hub.verify_token'] === wabot.VERIFY) return res.send(String(req.query['hub.challenge'] || ''));
+  if (wabot.verifyToken() && req.query['hub.mode'] === 'subscribe' && req.query['hub.verify_token'] === wabot.verifyToken()) return res.send(String(req.query['hub.challenge'] || ''));
   res.status(403).end();
 });
 router.post('/whatsapp', express.raw({ type: '*/*', limit: '2mb' }), (req, res) => {
