@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# The Nika — one-time server setup for Ubuntu 22.04/24.04 (Hostinger VPS).
+# The Nika — one-time server setup for Ubuntu 22.04/24.04 (AWS Lightsail).
 # Usage (as root):  bash install.sh https://github.com/<you>/thenika.git thenikastore.in
 set -euo pipefail
-REPO="${1:?Give the GitHub repository URL}"
+REPO="${1:-https://github.com/thenikastore92-cpu/thenika.git}"
 DOMAIN="${2:-thenikastore.in}"
 APP=/opt/thenika
 say(){ printf '\n\033[1;35m==> %s\033[0m\n' "$*"; }
