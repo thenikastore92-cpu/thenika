@@ -75,7 +75,9 @@ say "Connecting $DOMAIN with HTTPS"
 cat > /etc/caddy/Caddyfile <<CADDY
 $DOMAIN, www.$DOMAIN {
   encode gzip
-  request_body { max_size 100MB }
+  request_body {
+    max_size 100MB
+  }
   reverse_proxy localhost:3000
 }
 CADDY
