@@ -1,0 +1,15 @@
+<%- include('_top') %>
+<div class="top"><div><h1>Review queue</h1><p class="sub">Everything staff submit waits here until you approve it.</p></div></div>
+<div class="tbl"><table>
+  <thead><tr><th>Item</th><th>Type</th><th>Submitted by</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  <% if (!queue.length) { %><tr><td colspan="5" class="muted" style="padding:28px">All caught up — nothing waiting for approval.</td></tr><% } %>
+  <% queue.forEach(x => { %><tr>
+    <td><strong><%= x.title || 'Untitled' %></strong><% if (x.row.is_live) { %><br><span class="muted" style="font-size:12px">Change to something already live</span><% } %></td>
+    <td><%= x.typeLabel %></td><td><%= x.row.by_name || '—' %><br><span class="muted" style="font-size:12px"><%= String(x.row.submitted_at || '').slice(0, 16) %></span></td>
+    <td><span class="pill p-<%= x.row.review_status %>"><%= x.row.review_status === 'scheduled' ? 'Scheduled ' + new Date(x.row.publish_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : 'Awaiting you' %></span></td>
+    <td><a class="btn sm pri" href="/admin/review/<%= x.type %>/<%= x.id %>">Review</a></td>
+  </tr><% }) %>
+  </tbody>
+</table></div>
+<%- include('_bottom') %>

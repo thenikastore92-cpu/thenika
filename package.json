@@ -1,0 +1,26 @@
+{
+  "name": "thenika",
+  "version": "1.0.0",
+  "description": "The Nika online store",
+  "main": "index.js",
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node src/seed.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cookie-session": "^2.1.1",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "helmet": "^8.3.0",
+    "multer": "^2.5.0"
+  },
+  "engines": {
+    "node": ">=22.5"
+  },
+  "private": true
+}

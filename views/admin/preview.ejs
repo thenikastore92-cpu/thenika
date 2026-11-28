@@ -1,0 +1,18 @@
+<%- include('../partials/head') %><%- include('../partials/header') %>
+<div class="preview-note">Preview — customers can’t see this yet. <a href="/admin/review">Back to admin</a></div>
+<div class="wrap">
+<% if (type === 'collections') { %>
+  <section class="hero"><div class="stack"><p class="eyebrow">New collection</p><h1><%= item.name %></h1><p class="lead"><%= item.description %></p><div class="row"><span class="btn">Shop the collection</span></div></div>
+    <div class="ph" style="background:var(--t4)"><% if (item.image) { %><img src="<%= item.image %>" alt=""><% } else { %><%- img({ category:'maxi', colours:[{hex:'#DB4F7E'}] }, 0, '86%').svg %><% } %></div></section>
+  <% if (products.length) { %><div class="cards" style="padding-bottom:48px"><% products.forEach(p => { %><%- include('../partials/card', { p }) %><% }) %></div><% } %>
+<% } else if (type === 'offers') { %>
+  <p class="muted" style="margin-top:24px">Announcement bar<%= item.show_in_bar ? '' : ' (not enabled)' %>:</p>
+  <div class="bar"><%= item.title %><% if (item.code) { %> · Code <strong><%= item.code %></strong><% } %></div>
+  <p class="muted" style="margin-top:24px">Homepage banner<%= item.show_banner ? '' : ' (not enabled)' %>:</p>
+  <div class="offer" style="margin-top:0"><div class="stack" style="gap:10px;max-width:640px"><p class="eyebrow">Limited time</p><h2><%= item.title %></h2><% if (item.details) { %><p style="margin:0;opacity:.85"><%= item.details %></p><% } %><% if (item.code) { %><p style="margin:0">Use code <span class="code"><%= item.code %></span></p><% } %></div><span class="btn">Shop the offer</span></div>
+  <p class="muted"><%= item.kind === 'percent' ? item.value + '% off' : inr(item.value) + ' off' %><%= item.min_order ? ' on orders above ' + inr(item.min_order) : '' %> · <%= item.starts_at || 'starts now' %> → <%= item.ends_at || 'no end date' %></p>
+<% } else { %>
+  <section class="sec" style="padding-bottom:56px"><div class="quotes" style="max-width:420px"><figure><blockquote>“<%= item.quote %>”</blockquote><figcaption><%= item.name %><%= item.city ? ', ' + item.city : '' %></figcaption></figure></div></section>
+<% } %>
+</div>
+<%- include('../partials/footer') %>

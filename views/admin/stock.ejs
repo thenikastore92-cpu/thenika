@@ -1,0 +1,31 @@
+<%- include('_top') %>
+<div class="top"><div><h1>Stock</h1><p class="sub">Pieces in hand for every salwar set. Online orders reduce stock automatically; record WhatsApp or shop sales and new arrivals here.</p></div>
+  <div class="tabs"><a href="/admin/stock" class="<%= !f ? 'on' : '' %>">All</a><a href="/admin/stock?f=low" class="<%= f === 'low' ? 'on' : '' %>">Running low (2 or less)</a></div></div>
+<div class="kpi">
+  <div class="stat"><b><%= total.pieces %></b><span>Pieces in stock</span></div>
+  <div class="stat"><b class="money"><%= inr(total.retail) %></b><span>Value at selling price</span></div>
+  <% if (user.role === 'owner') { %><div class="stat"><b class="money"><%= total.cost ? inr(total.cost) : '—' %></b><span>Value at cost (add cost prices below)</span></div><% } %>
+</div>
+<div class="tbl" style="margin-bottom:18px"><table>
+  <thead><tr><th>Product</th><th>Price</th><th>In stock</th><th>Sold (30 days)</th><th>Update</th></tr></thead>
+  <tbody>
+  <% if (!rows.length) { %><tr><td colspan="5" class="muted">No products yet. <a href="/admin/products/new">Add one</a>.</td></tr><% } %>
+  <% rows.forEach(r => { const multi = Object.keys(r.sizes).length > 1; %><tr>
+    <td><a href="/admin/products/<%= r.id %>"><strong><%= r.name %></strong></a><br><span class="pill p-<%= r.is_live ? 'live' : 'draft' %>"><%= r.is_live ? 'On store' : 'Not live' %></span></td>
+    <td class="money"><%= inr(r.price) %><% if (user.role === 'owner' && r.cost) { %><br><span class="muted" style="font-size:12px">cost <%= inr(r.cost) %></span><% } %></td>
+    <td><b style="font-size:20px;color:<%= r.qty === 0 ? '#A3134D' : r.qty <= 2 ? '#B36B00' : 'inherit' %>"><%= r.qty %></b><% if (multi) { %><br><span class="muted" style="font-size:12px"><%= Object.entries(r.sizes).map(([s, n]) => s + ': ' + n).join(' · ') %></span><% } %></td>
+    <td><%= r.sold30 %></td>
+    <td><% if (multi) { %><a class="btn sm" href="/admin/products/<%= r.id %>">Edit sizes</a><% } else { %>
+      <form method="post" action="/admin/stock/<%= r.id %>" class="row" style="gap:6px"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="f" value="<%= f %>">
+        <select class="in sm" name="action" aria-label="Stock change for <%= r.name %>" style="width:auto"><option value="add">Add new stock</option><option value="remove">Sold / remove</option><option value="set">Set exact count</option></select>
+        <input class="in sm" name="qty" inputmode="numeric" aria-label="Quantity" placeholder="Qty" style="width:70px" required>
+        <input class="in sm" name="reason" aria-label="Reason" placeholder="Reason (e.g. WhatsApp sale)" style="width:180px">
+        <% if (user.role === 'owner') { %><input class="in sm" name="cost" inputmode="numeric" aria-label="Cost price" placeholder="Cost ₹" value="<%= r.cost || '' %>" style="width:80px"><% } %>
+        <button class="btn sm pri">Save</button></form><% } %></td>
+  </tr><% }) %></tbody>
+</table></div>
+<section class="box"><h2>Stock history</h2>
+  <% if (!history.length) { %><p class="muted">No manual changes yet.</p><% } %>
+  <table><% history.forEach(h => { %><tr><td><%= h.pname || 'Product' %></td><td><strong style="color:<%= h.change > 0 ? '#2D6A3E' : '#A3134D' %>"><%= h.change > 0 ? '+' : '' %><%= h.change %></strong> → <%= h.after %></td><td class="muted"><%= h.reason %><%= h.by_name ? ' · ' + h.by_name : '' %></td><td class="muted" style="font-size:12px;white-space:nowrap"><%= h.created_at.slice(0, 16) %></td></tr><% }) %></table>
+</section>
+<%- include('_bottom') %>

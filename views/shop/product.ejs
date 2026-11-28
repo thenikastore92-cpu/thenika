@@ -1,0 +1,48 @@
+<%- include('../partials/head') %><%- include('../partials/header') %>
+<% if (preview) { %><div class="preview-note">Preview — this is how the product will look once approved. Customers can’t see it yet. <a href="/admin/review">Back to review queue</a></div><% } %>
+<% const imgs = (p.images && p.images.length) ? p.images : [null]; const sizes = p.sizes || {}; const sizeKeys = Object.keys(sizes);
+   const single = sizeKeys.length <= 1; const onlySize = sizeKeys[0] || 'Free Size';
+   const anyStock = Object.values(sizes).some(n => n > 0); const left = single ? (sizes[onlySize] || 0) : null;
+   const waP = wa(`Hi The Nika! I'd like to order: ${p.name} — ${inr(p.price)} (${siteUrl}/product/${p.slug})`, p.id);
+   const catName = (CATEGORIES.find(c => c[0] === p.category) || [])[1]; %>
+<div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/shop">Salwar materials</a><% if (catName) { %> / <a href="/shop?cat=<%= p.category %>"><%= catName %></a><% } %> / <%= p.name %></nav>
+  <section class="pd">
+    <div class="gal" data-gallery>
+      <% if (imgs.length > 1) { %><div class="thumbs"><% imgs.forEach((src, i) => { %><button type="button" aria-label="Show photo <%= i + 1 %>" aria-current="<%= i===0 %>" data-src="<%= src %>"><img src="<%= src %>" alt=""></button><% }) %></div><% } %>
+      <div class="ph main" style="<%= imgs.length > 1 ? '' : 'grid-column:1/-1' %>"><%- include('../partials/media', { m: img(p, 0, '94%'), alt: p.name }) %><% if (p.badge) { %><span class="tag"><%= p.badge %></span><% } %></div>
+    </div>
+    <form class="info" method="post" action="/cart/add">
+      <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="pid" value="<%= p.id %>">
+      <div>
+        <p class="eyebrow">Unstitched salwar material</p>
+        <h1 style="margin-top:8px"><%= p.name %></h1>
+        <div class="price" style="margin-top:10px"><span><%= inr(p.price) %></span><% if (p.mrp && p.mrp > p.price) { %><s><%= inr(p.mrp) %></s><span class="off"><%= Math.round((1 - p.price / p.mrp) * 100) %>% off</span><% } %></div>
+        <span class="note">Inclusive of all taxes<% if (single && left > 0 && left <= 3) { %> · <span class="lowstock">Only <%= left %> left</span><% } %></span>
+      </div>
+      <div class="facts"><% [p.work, (FABRICS.find(f => f[0] === p.fabric_type) || [])[1], 'Top · Bottom · Dupatta'].filter(Boolean).forEach(f => { %><span><%= f %></span><% }) %></div>
+      <% if (p.colours && p.colours.length > 1) { %>
+      <fieldset><legend>Colour: <strong data-colour-label><%= p.colours[0].name %></strong></legend><div class="opts">
+        <% p.colours.forEach((c, i) => { %><label class="opt sw" title="<%= c.name %>"><input type="radio" name="colour" value="<%= c.name %>" <%= i===0?'checked':'' %>><span style="background:<%= c.hex %>"></span><span class="sr"><%= c.name %></span></label><% }) %>
+      </div></fieldset><% } else if (p.colours && p.colours[0]) { %><input type="hidden" name="colour" value="<%= p.colours[0].name %>"><% } %>
+      <% if (single) { %><input type="hidden" name="size" value="<%= onlySize %>"><% } else { %>
+      <fieldset><legend>Size</legend><div class="opts"><% sizeKeys.forEach(s => { %><label class="opt sz"><input type="radio" name="size" value="<%= s %>" required <%= sizes[s] > 0 ? '' : 'disabled' %>><span><%= s %></span></label><% }) %></div></fieldset><% } %>
+      <table class="spec">
+        <% [['Top fabric', p.top_fabric], ['Bottom fabric', p.bottom_fabric], ['Dupatta', p.dupatta], ['Work', p.work], ['Care', p.care]].filter(r => r[1]).forEach(([k, v]) => { %><tr><td><%= k %></td><td><%= v %></td></tr><% }) %>
+        <tr><td>Type</td><td>Unstitched — stitch to your own fit</td></tr>
+      </table>
+      <div class="row" style="flex-wrap:nowrap">
+        <div class="qty"><button type="button" aria-label="Decrease quantity" data-step="-1">−</button><label class="sr" for="qty">Quantity</label><input id="qty" name="qty" type="number" min="1" max="10" value="1" inputmode="numeric"><button type="button" aria-label="Increase quantity" data-step="1">+</button></div>
+        <button class="btn accent" style="flex:1" <%= anyStock && !preview ? '' : 'disabled' %>><%= anyStock ? 'Add to bag' : 'Sold out' %></button>
+      </div>
+      <% if (anyStock && !preview) { %><button class="btn block" name="buy" value="1">Buy now</button><% } %>
+      <% if (waP && anyStock && !preview) { %><a class="btn wa block" href="<%= waP %>" target="_blank" rel="noopener"><%- IC.wa %> Order this on WhatsApp</a><% } %>
+      <% if (!preview) { %><a class="ask" href="/pages/contact?product=<%= encodeURIComponent(p.slug) %>"><%- IC.chat %> Ask a question about this set</a><% } %>
+      <p class="note">🚚 Free shipping above <%= inr(st.free_ship_above) %> · 🔁 <%= st.return_days %>-day exchange · 💳 UPI, cards<%= st.cod_enabled === '1' ? ', COD' : '' %><br><em>Colours may vary slightly due to lighting.</em></p>
+      <% if (p.description) { %><details open><summary>Description</summary><p><%= p.description %></p></details><% } %>
+      <details><summary>Delivery &amp; exchange</summary><p>Packed with care and shipped across India. <a class="link" href="/pages/shipping">Shipping details</a></p></details>
+    </form>
+  </section>
+  <% if (related.length) { %><section class="sec" style="padding-top:24px"><div class="sh"><h2>You may also <em>love</em></h2></div><div class="cards"><% related.forEach(r => { %><%- include('../partials/card', { p: r }) %><% }) %></div></section><% } %>
+</div>
+<%- include('../partials/footer') %>

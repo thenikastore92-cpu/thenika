@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sign in · <%= st.store_name %></title><meta name="robots" content="noindex"><link rel="stylesheet" href="/css/admin.css"></head>
+<body><form class="login" method="post" action="/admin/login">
+  <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="next" value="<%= next %>">
+  <p style="letter-spacing:.22em;font-weight:600;margin:0 0 6px;color:#4A1F2C"><%= st.store_name.toUpperCase() %></p>
+  <h1 style="margin-bottom:18px">Sign in to admin</h1>
+  <% if (error) { %><div class="err" role="alert"><%= error %></div><% } %>
+  <div class="fld"><label class="l" for="email">Email</label><input class="in" id="email" name="email" type="email" autocomplete="username" required autofocus></div>
+  <div class="fld"><label class="l" for="pw">Password</label><input class="in" id="pw" name="password" type="password" autocomplete="current-password" required></div>
+  <button class="btn pri" style="width:100%">Sign in</button>
+</form></body></html>

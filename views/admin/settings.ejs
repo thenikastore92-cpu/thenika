@@ -1,0 +1,26 @@
+<%- include('_top') %>
+<div class="top"><div><h1>Settings &amp; pages</h1><p class="sub">Store details, delivery charges and your policy pages.</p></div></div>
+<% if (payMode !== 'live') { %><div class="note"><strong>Online payments: <%= payMode === 'demo' ? 'test mode' : 'off' %>.</strong> To accept real payments, add your Razorpay keys on the server (RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET) — see the setup guide.</div><% } else { %><div class="note" style="background:#E6F0E4;color:#2D4A33"><strong>Online payments are live</strong> via Razorpay.</div><% } %>
+<form method="post"><input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div class="box"><h2>Store</h2><div class="grid">
+    <div class="fld"><label class="l" for="sn">Store name</label><input class="in" id="sn" name="store_name" value="<%= s.store_name %>"></div>
+    <div class="fld"><label class="l" for="tg">Tagline</label><input class="in" id="tg" name="tagline" value="<%= s.tagline %>"></div>
+    <div class="fld"><label class="l" for="ce">Contact email</label><input class="in" id="ce" name="contact_email" type="email" value="<%= s.contact_email %>"></div>
+    <div class="fld"><label class="l" for="wa">WhatsApp number for orders (10 digits)</label><input class="in" id="wa" name="whatsapp" value="<%= s.whatsapp %>" placeholder="e.g. 9876543210"></div>
+    <div class="fld"><label class="l" for="cp">Phone</label><input class="in" id="cp" name="contact_phone" value="<%= s.contact_phone %>"></div>
+    <div class="fld"><label class="l" for="ig">Instagram link</label><input class="in" id="ig" name="instagram" value="<%= s.instagram %>" placeholder="https://instagram.com/…"></div>
+  </div></div>
+  <div class="box"><h2>Delivery &amp; payment</h2><div class="grid">
+    <div class="fld"><label class="l" for="sf">Shipping charge (₹)</label><input class="in" id="sf" name="shipping_fee" type="number" min="0" value="<%= s.shipping_fee %>"></div>
+    <div class="fld"><label class="l" for="fs">Free shipping above (₹)</label><input class="in" id="fs" name="free_ship_above" type="number" min="0" value="<%= s.free_ship_above %>"></div>
+    <div class="fld"><label class="l" for="rd">Return window (days)</label><input class="in" id="rd" name="return_days" type="number" min="0" value="<%= s.return_days %>"></div>
+    <div class="fld"><label class="l" for="cf">Cash on delivery fee (₹)</label><input class="in" id="cf" name="cod_fee" type="number" min="0" value="<%= s.cod_fee %>"></div>
+  </div><label class="chk"><input type="checkbox" name="cod_enabled" value="1" <%= s.cod_enabled === '1' ? 'checked' : '' %>>Offer cash on delivery</label></div>
+  <div class="box"><h2>Pages</h2>
+    <% [['page_about','About us'],['page_shipping','Shipping & delivery'],['page_returns','Returns & exchanges'],['page_privacy','Privacy policy'],['page_terms','Terms & conditions']].forEach(([k, n]) => { %>
+      <div class="fld"><label class="l" for="<%= k %>"><%= n %></label><textarea class="in" id="<%= k %>" name="<%= k %>" style="min-height:140px"><%= s[k] %></textarea></div>
+    <% }) %>
+  </div>
+  <div class="actions"><a class="btn" href="/admin/subscribers.csv">Download newsletter list</a><button class="btn pri">Save settings</button></div>
+</form>
+<%- include('_bottom') %>

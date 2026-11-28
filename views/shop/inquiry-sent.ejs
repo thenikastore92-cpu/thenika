@@ -1,0 +1,11 @@
+<%- include('../partials/head') %><%- include('../partials/header') %>
+<div class="wrap"><div class="done">
+  <p class="eyebrow">Reference <%= ref %></p>
+  <h1 style="font-size:40px">Thank you, <%= name.split(' ')[0] %>!</h1>
+  <% if (waLink) { %>
+  <p class="lead" style="max-width:520px">We’ve saved your message. Tap below to send it to us on WhatsApp so we can reply straight away.</p>
+  <a class="btn accent" href="<%= waLink %>" rel="noopener" data-autogo><span class="dot" style="background:#1F9D57"><%- IC.wa %></span>Send on WhatsApp</a>
+  <% } else { %><p class="lead">We’ve received your message and will get back to you soon.</p><% } %>
+  <a class="link" href="/shop">Continue shopping</a>
+</div></div>
+<%- include('../partials/footer') %>

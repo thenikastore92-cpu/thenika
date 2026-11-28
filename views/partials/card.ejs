@@ -1,0 +1,14 @@
+<% const stock = Object.values(p.sizes || {}).some(n => n > 0); const waP = wa(`Hi The Nika! I'd like to order: ${p.name} (${siteUrl}/product/${p.slug})`, p.id); %>
+<div class="card">
+  <a href="/product/<%= p.slug %>" class="ph" aria-label="<%= p.name %>">
+    <%- include('media', { m: img(p, 0, '92%'), alt: p.name }) %>
+    <% if (p.badge) { %><span class="tag"><%= p.badge %></span><% } %>
+    <% if (!stock) { %><span class="soldout"><span>SOLD OUT</span></span><% } %>
+  </a>
+  <a href="/product/<%= p.slug %>" class="nm"><%= p.name %></a>
+  <span class="meta"><%= [p.fabric, 'Unstitched'].filter(Boolean).join(' · ') %></span>
+  <div class="bottom">
+    <span class="price"><span><%= inr(p.price) %></span><% if (p.mrp && p.mrp > p.price) { %><s><%= inr(p.mrp) %></s><% } %></span>
+    <% if (waP && stock) { %><a class="wa-mini" href="<%= waP %>" target="_blank" rel="noopener"><%- IC.wa %> Order</a><% } %>
+  </div>
+</div>

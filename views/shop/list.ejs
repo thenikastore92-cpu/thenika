@@ -1,0 +1,18 @@
+<%- include('../partials/head') %><%- include('../partials/header') %>
+<div class="wrap">
+  <div class="list-h">
+    <div><% if (collection) { %><p class="eyebrow">Collection</p><% } %><h1><%= title %></h1><% if (collection && collection.description) { %><p class="lead" style="margin-top:12px"><%= collection.description %></p><% } %><p class="muted" style="margin:6px 0 0"><%= products.length %> design<%= products.length === 1 ? '' : 's' %></p></div>
+    <form method="get" class="row"><% if (cat) { %><input type="hidden" name="cat" value="<%= cat %>"><% } %><% if (fabric) { %><input type="hidden" name="fabric" value="<%= fabric %>"><% } %><% if (search) { %><input type="hidden" name="q" value="<%= search %>"><% } %>
+      <label for="sort" class="muted" style="font-size:14px">Sort</label>
+      <select id="sort" name="sort" class="f" style="width:auto;min-height:42px" data-autosubmit><option value="">Featured</option><option value="new" <%= sort==='new'?'selected':'' %>>Newest</option><option value="low" <%= sort==='low'?'selected':'' %>>Price: low to high</option><option value="high" <%= sort==='high'?'selected':'' %>>Price: high to low</option></select>
+      <noscript><button class="btn ghost">Apply</button></noscript>
+    </form>
+  </div>
+  <% if (!collection) { %><div class="filters">
+    <nav class="chips" aria-label="Style"><a href="/shop" class="<%= !cat && !fabric ? 'on' : '' %>">All</a><% CATEGORIES.forEach(([k, n]) => { %><a href="/shop?cat=<%= k %>" class="<%= cat===k ? 'on' : '' %>"><%= n %></a><% }) %></nav>
+    <nav class="chips" aria-label="Fabric"><% FABRICS.filter(f => f[0] !== 'other').forEach(([k, n]) => { %><a href="/shop?fabric=<%= k %>" class="<%= fabric===k ? 'on' : '' %>"><%= n %></a><% }) %></nav>
+  </div><% } %>
+  <% if (products.length) { %><div class="cards" style="padding-bottom:24px"><% products.forEach(p => { %><%- include('../partials/card', { p }) %><% }) %></div>
+  <% } else { %><p class="empty">No designs here yet — new pieces are on their way. <a class="link" href="/shop">See all salwar materials</a></p><% } %>
+</div>
+<%- include('../partials/footer') %>

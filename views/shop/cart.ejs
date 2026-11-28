@@ -1,0 +1,28 @@
+<%- include('../partials/head') %><%- include('../partials/header') %>
+<div class="wrap two">
+  <div class="main">
+    <h1 style="font-size:calc(42px * var(--hsize))">Your bag</h1>
+    <% if (!priced.lines.length) { %><p class="empty">Your bag is empty. <a class="link" href="/shop">Discover our dresses</a></p><% } %>
+    <% priced.lines.forEach((l, i) => { %>
+    <div class="line">
+      <a href="/product/<%= l.product.slug %>" class="ph" style="background:var(--t1)"><%- include('../partials/media', { m: img(l.product, 0, '84%'), alt: l.product.name }) %></a>
+      <div class="meta">
+        <a href="/product/<%= l.product.slug %>" style="font-weight:500"><%= l.product.name %></a>
+        <span class="muted" style="font-size:14px"><%= [l.colour, (l.size === 'Free Size' ? 'Unstitched' : 'Size ' + l.size)].filter(Boolean).join(' · ') %></span>
+        <span><%= inr(l.unit) %></span>
+        <% if (!l.ok) { %><span class="lowstock"><%= l.available ? 'Only ' + l.available + ' left — please reduce the quantity.' : 'Sold out in this size — please remove it.' %></span><% } %>
+        <div class="row" style="margin-top:6px">
+          <form method="post" action="/cart/update"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="index" value="<%= i %>">
+            <label class="sr" for="q<%= i %>">Quantity</label><select id="q<%= i %>" name="qty" class="f" style="width:auto;min-height:40px" data-autosubmit><% for (let n = 1; n <= 10; n++) { %><option <%= n===l.qty?'selected':'' %>><%= n %></option><% } %></select>
+            <noscript><button class="btn ghost" style="min-height:40px">Update</button></noscript>
+          </form>
+          <form method="post" action="/cart/update"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="index" value="<%= i %>"><button class="link" name="remove" value="1" style="background:none;border:0;cursor:pointer;color:inherit">Remove</button></form>
+        </div>
+      </div>
+      <strong><%= inr(l.total) %></strong>
+    </div>
+    <% }) %>
+  </div>
+  <% if (priced.lines.length) { %><%- include('summary', { priced, back: 'cart' }) %><% } %>
+</div>
+<%- include('../partials/footer') %>

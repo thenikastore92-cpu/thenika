@@ -1,0 +1,85 @@
+<%- include('../partials/head') %><%- include('../partials/header') %>
+<% const heroP = (featured[0] || latest[0]); %>
+<section class="wrap hero">
+  <div>
+    <p class="eyebrow"><%= hero ? 'New collection' : 'New arrivals' %></p>
+    <h1><%= hero ? hero.name : 'Handpicked' %></h1>
+    <span class="script"><%= hero ? 'Collection' : 'Elegance' %></span>
+    <p class="lead"><%= hero && hero.description ? hero.description : 'Unique unstitched salwar materials — embroidered, printed and zari sets with top, bottom and dupatta. Chosen one by one, stitched your way.' %></p>
+    <div class="row">
+      <a class="btn" href="<%= hero ? '/collections/' + hero.slug : '/shop?sort=new' %>">Explore collection <%- IC.arrow %></a>
+      <% const waHero = wa('Hi The Nika! Please share your latest salwar materials.'); if (waHero) { %><a class="btn ghost" href="<%= waHero %>" target="_blank" rel="noopener"><span class="dot" style="background:#1F9D57"><%- IC.wa %></span>Order on WhatsApp</a><% } %>
+    </div>
+    <div class="stats">
+      <div><span class="av"><span style="background:#F3C1A8"></span><span style="background:#D9C2A3"></span><span style="background:#B9C7AE"></span></span><span><b>Handpicked</b>one by one</span></div>
+      <div class="sep"><span><b>Unstitched</b>stitch to your fit</span></div>
+    </div>
+  </div>
+  <div class="vis">
+    <div class="ring"></div><div class="circ"></div>
+    <div class="pic"><% if (hero && hero.image) { %><img src="<%= hero.image %>" alt="<%= hero.name %>"><% } else if (heroP && heroP.images && heroP.images[0]) { %><img src="<%= heroP.images[0] %>" alt="<%= heroP.name %>"><% } else { %><%- img({ id: 1, colours: [{ hex: '#F1E3D3' }, { hex: '#D8B693' }] }, 0, '100%', true).svg %><% } %></div>
+    <div class="badge" style="right:8px;top:70px"><span class="ic"><%- IC.spark %></span><span><b>Premium</b>Quality fabrics</span></div>
+    <% if (st.whatsapp) { %><div class="badge" style="left:0;bottom:90px"><span class="ic"><%- IC.chat %></span><span><b>Order on WhatsApp</b>Quick replies</span></div><% } %>
+  </div>
+</section>
+
+<section class="wrap"><div class="trust">
+  <div><span class="ic"><%- IC.truck %></span><span><b>Free shipping</b><span>On orders above <%= inr(st.free_ship_above) %></span></span></div>
+  <div><span class="ic"><%- IC.swap %></span><span><b>Easy exchange</b><span><%= st.return_days %>-day exchange</span></span></div>
+  <div><span class="ic"><%- IC.lock %></span><span><b>Secure payment</b><span>UPI · Cards<%= st.cod_enabled === '1' ? ' · COD' : '' %></span></span></div>
+  <div><span class="ic"><%- IC.chat %></span><span><b>WhatsApp support</b><span>Order &amp; style help</span></span></div>
+</div></section>
+
+<section class="wrap sec">
+  <div class="sh"><h2>Shop by <em>Category</em></h2><a class="link" href="/shop">View all <%- IC.arrow %></a></div>
+  <div class="cats">
+    <% catCards.forEach((c, i) => { %>
+      <a class="cat ph" href="/shop?cat=<%= c.key %>">
+        <% if (c.p && c.p.images && c.p.images[0]) { %><img src="<%= c.p.images[0] %>" alt="" style="position:absolute;inset:0"><% } else { %><%- img(c.p || { id: i }, 0, '100%').svg %><% } %>
+        <span class="lb"><span><b><%= c.name %></b><span><%= c.count %> design<%= c.count === 1 ? '' : 's' %></span></span><span class="go"><%- IC.arrow %></span></span>
+      </a>
+    <% }) %>
+  </div>
+</section>
+
+<% const show = featured.length ? featured : latest; if (show.length) { %>
+<section class="wrap sec">
+  <div class="sh"><h2>New <em>Arrivals</em></h2>
+    <nav class="chips" aria-label="Fabrics"><a href="/shop?sort=new" class="on">All</a><% FABRICS.filter(f => f[0] !== 'other').slice(0, 5).forEach(([k, n]) => { %><a href="/shop?fabric=<%= k %>"><%= n.split(' /')[0] %></a><% }) %></nav>
+  </div>
+  <div class="cards"><% show.forEach(p => { %><%- include('../partials/card', { p }) %><% }) %></div>
+  <p style="text-align:center;margin-top:28px"><a class="btn ghost" href="/shop">View all salwar materials <%- IC.arrow %></a></p>
+</section>
+<% } %>
+
+<% if (banner) { %>
+<section class="wrap"><div class="sale">
+  <div class="t"><p class="eyebrow">Limited offer</p><h2><%= banner.title %></h2><% if (banner.details) { %><p><%= banner.details %></p><% } %>
+    <div class="row"><a class="btn accent" href="/shop">Shop the offer <%- IC.arrow %></a><% if (banner.code) { %><span>Code <span class="code"><%= banner.code %></span></span><% } %></div></div>
+  <div class="v"><div class="c"></div><%- img({ id: 3, colours: [{ hex: '#EAD2BE' }, { hex: '#C8632F' }] }, 0, '320px', true).svg %></div>
+</div></section>
+<% } %>
+
+<section class="wrap sec">
+  <div class="sh"><h2>How to <em>order</em></h2></div>
+  <div class="how">
+    <div><span class="n">1</span><b>Pick your set</b><span>Browse fabrics, colours and work</span></div>
+    <div><span class="n">2</span><b>Order your way</b><span>Pay online<%= st.cod_enabled === '1' ? ', cash on delivery' : '' %> or order on WhatsApp</span></div>
+    <div><span class="n">3</span><b>We ship it</b><span>Packed with care, tracked to your door</span></div>
+    <div><span class="n">4</span><b>Stitch your style</b><span>Unstitched — your tailor, your perfect fit</span></div>
+  </div>
+</section>
+
+<% if (testimonials.length) { %>
+<section class="wrap sec">
+  <div class="sh"><h2>What our <em>customers</em> say</h2></div>
+  <div class="quotes"><% testimonials.slice(0, 3).forEach(t => { %><figure><span class="stars">★★★★★</span><blockquote>“<%= t.quote %>”</blockquote><figcaption><b><%= t.name %></b><%= t.city || '' %></figcaption></figure><% }) %></div>
+</section>
+<% } %>
+
+<section class="wrap" id="newsletter"><div class="news">
+  <div><h2>Get <em>first</em> look at new arrivals</h2><p>New designs sell out fast — join our list.</p></div>
+  <% if (subscribed) { %><p role="status" style="margin:0">Thank you — you’re on the list ✨</p><% } else { %>
+  <form method="post" action="/subscribe"><input type="hidden" name="_csrf" value="<%= csrf %>"><label class="sr" for="em">Email address</label><input id="em" name="email" type="email" required placeholder="Your email address"><button class="btn accent">Subscribe</button></form><% } %>
+</div></section>
+<%- include('../partials/footer') %>

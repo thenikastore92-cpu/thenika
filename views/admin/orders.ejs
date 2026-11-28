@@ -1,0 +1,22 @@
+<%- include('_top') %>
+<div class="top"><div><h1>Orders</h1><p class="sub">Paid and cash-on-delivery orders. Update the status as you pack and ship.</p></div><% if (user.role === 'owner') { %><a class="btn" href="/admin/orders.csv">Download CSV</a><% } %></div>
+<form class="row" style="margin-bottom:14px" method="get">
+  <label class="l" for="st" style="margin:0">Show</label>
+  <select class="in" id="st" name="status" style="width:auto" data-autosubmit><option value="">All orders</option><% STATUSES.filter(s => s[0] !== 'awaiting_payment').forEach(([k, n]) => { %><option value="<%= k %>" <%= f===k?'selected':'' %>><%= n %></option><% }) %><option value="unpaid" <%= f==='unpaid'?'selected':'' %>>Unpaid / abandoned</option></select>
+  <label class="l" for="sq" style="margin:0">Search</label><input class="in" id="sq" name="q" value="<%= s %>" placeholder="Order no., name, phone" style="width:240px"><button class="btn">Go</button>
+</form>
+<div class="tbl"><table>
+  <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th></tr></thead>
+  <tbody>
+  <% if (!list.length) { %><tr><td colspan="6" class="muted" style="padding:28px">No orders found.</td></tr><% } %>
+  <% list.forEach(o => { const items = JSON.parse(o.items); %><tr>
+    <td><a href="/admin/orders/<%= o.id %>"><strong><%= o.number %></strong></a><br><span class="muted" style="font-size:12px"><%= o.created_at.slice(0, 16) %></span></td>
+    <td><%= o.name %><br><span class="muted" style="font-size:12px"><%= o.city %> · <%= o.phone %></span></td>
+    <td style="font-size:14px"><%= items.map(i => i.name + ' ×' + i.qty).join(', ') %></td>
+    <td><%= inr(o.total) %></td>
+    <td><span class="pill p-<%= o.pay_status %>"><%= { paid: 'Paid', cod: 'COD', pending: 'Not paid', failed: 'Failed' }[o.pay_status] %></span></td>
+    <td><span class="pill p-<%= o.status %>"><%= statusLabel(o.status) %></span></td>
+  </tr><% }) %>
+  </tbody>
+</table></div>
+<%- include('_bottom') %>

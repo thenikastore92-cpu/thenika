@@ -1,0 +1,7 @@
+<%- include('_top') %>
+<div class="top"><div><h1>My account</h1><p class="sub"><%= user.name %> · <%= user.email %></p></div></div>
+<form class="box" method="post" style="max-width:460px"><input type="hidden" name="_csrf" value="<%= csrf %>"><h2>Change password</h2>
+  <div class="fld"><label class="l" for="cu">Current password</label><input class="in" id="cu" name="current" type="password" autocomplete="current-password" required></div>
+  <div class="fld"><label class="l" for="np">New password (min. 8 characters)</label><input class="in" id="np" name="password" type="password" autocomplete="new-password" minlength="8" required></div>
+  <button class="btn pri">Change password</button></form>
+<%- include('_bottom') %>

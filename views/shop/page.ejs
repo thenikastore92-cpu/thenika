@@ -1,0 +1,27 @@
+<%- include('../partials/head') %><%- include('../partials/header') %>
+<div class="wrap page">
+  <h1><%= title %></h1>
+  <% if (body !== null) { %><div class="body"><%= body %></div><% } else { const waC = wa('Hi ' + st.store_name + '! I have a question.'); %>
+  <p class="body" style="margin-bottom:22px">Ask us anything — fabrics, colours, stitching, bulk orders or an existing order. Your message reaches us on WhatsApp and we usually reply within a few hours.</p>
+  <% if (product) { %><div class="alert">About: <strong><%= product.name %></strong> — <%= inr(product.price) %></div><% } %>
+  <form class="contact" method="post" action="/inquiry">
+    <input type="hidden" name="_csrf" value="<%= csrf %>"><% if (product) { %><input type="hidden" name="product" value="<%= product.slug %>"><% } %>
+    <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <div class="two">
+      <label>Your name<input class="f" name="name" required autocomplete="name"></label>
+      <label>Phone / WhatsApp number<input class="f" name="phone" required inputmode="tel" autocomplete="tel" placeholder="10-digit mobile"></label>
+    </div>
+    <div class="two">
+      <label>Email (optional)<input class="f" name="email" type="email" autocomplete="email"></label>
+      <label>This is about<select class="f" name="kind">
+        <% [['general','A general question'],['product','A product'],['order','My order'],['stitching','Stitching / tailoring'],['bulk','Bulk or wholesale order'],['return','Return or exchange']].forEach(([v, l]) => { %><option value="<%= v %>" <%= (kind === v || (!kind && product && v === 'product')) ? 'selected' : '' %>><%= l %></option><% }) %>
+      </select></label>
+    </div>
+    <label>Your message<textarea class="f" name="message" rows="5" required placeholder="Tell us what you are looking for — colour, fabric, occasion, budget, order number…"></textarea></label>
+    <button class="btn accent" style="justify-self:start"><span class="dot" style="background:#1F9D57"><%- IC.wa %></span>Send message</button>
+  </form>
+  <div class="body" style="margin-top:28px"><% if (waC) { %>Prefer to chat directly? <a class="link" href="<%= waC %>" target="_blank" rel="noopener">Open WhatsApp</a><% } %><% if (st.contact_email) { %>
+Email: <a class="link" href="mailto:<%= st.contact_email %>"><%= st.contact_email %></a><% } %><% if (st.contact_phone) { %>
+Phone: <%= st.contact_phone %><% } %></div><% } %>
+</div>
+<%- include('../partials/footer') %>

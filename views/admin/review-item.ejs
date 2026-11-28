@@ -1,0 +1,19 @@
+<%- include('_top') %>
+<% const show = (f, v) => { if (v == null || v === '') return '—'; if (f.type === 'checkbox') return v ? 'Yes' : 'No'; if (f.type === 'colours') return v.map(c => c.name).join(', ') || '—'; if (f.type === 'sizes') return Object.entries(v).map(([s, n]) => s + ': ' + n).join(' · ') || '—'; if (f.type === 'images' || f.type === 'image') return [].concat(v).length + ' photo(s)'; if (f.type === 'select') return (f.options.find(o => o[0] === v) || [v, v])[1]; if (f.type === 'collection') return (collections.find(c => c.id === Number(v)) || {}).name || '—'; if (f.name === 'price' || f.name === 'mrp' || f.name === 'min_order') return inr(v); return String(v); }; %>
+<div class="top"><div><a href="/admin/review" class="muted">← Review queue</a><h1><%= row.pending[t.title] || 'Untitled' %></h1><p class="sub"><%= t.one[0].toUpperCase() + t.one.slice(1) %> · submitted by <%= by || '—' %><%= row.is_live ? ' · change to a live item' : ' · new' %></p></div>
+  <a class="btn" href="/admin/review/<%= type %>/<%= row.id %>/preview" target="_blank" rel="noopener">Preview on the store ↗</a></div>
+<% const imgs = [].concat(row.pending.images || row.pending.image || []); if (imgs.length) { %><div class="box"><h2>Photos</h2><div class="photos"><% imgs.forEach(src => { %><img src="<%= src %>" alt=""><% }) %></div></div><% } %>
+<div class="box"><h2><%= row.is_live ? 'What’s changing' : 'Details' %></h2>
+  <table class="diff"><thead><tr><th style="width:28%">Field</th><% if (row.is_live) { %><th>Now live</th><% } %><th><%= row.is_live ? 'Proposed' : 'Value' %></th></tr></thead>
+  <tbody><% diff.forEach(d => { %><tr><td><%= d.f.label.split(' —')[0].split(' (')[0] %></td><% if (row.is_live) { %><td class="old"><%= show(d.f, d.live) %></td><% } %><td style="white-space:pre-line"><%= show(d.f, d.next) %></td></tr><% }) %>
+  <% if (!diff.length) { %><tr><td colspan="3" class="muted">No changes compared to the live version.</td></tr><% } %></tbody></table>
+</div>
+<form method="post" class="box">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <h2>Your decision</h2>
+  <div class="row" style="margin-bottom:16px"><button class="btn pri" name="action" value="approve">Approve &amp; publish now</button></div>
+  <div class="row" style="margin-bottom:16px"><label class="l" for="pa" style="margin:0">Or schedule for</label><input class="in" style="width:auto" id="pa" type="datetime-local" name="publish_at"><button class="btn" name="action" value="schedule">Schedule</button></div>
+  <div class="fld"><label class="l" for="note">Or send back with a note</label><textarea class="in" id="note" name="note" style="min-height:70px" placeholder="e.g. Please use a brighter cover photo"></textarea></div>
+  <button class="btn warn" name="action" value="reject">Request changes</button>
+</form>
+<%- include('_bottom') %>

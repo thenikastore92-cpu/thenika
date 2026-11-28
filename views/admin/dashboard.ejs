@@ -1,0 +1,57 @@
+<%- include('_top') %>
+<div class="top"><div><h1>Hello, <%= user.name.split(' ')[0] %></h1><p class="sub">Everything happening at <%= st.store_name %>, in one place.</p></div>
+  <div class="row"><a class="btn pri" href="/admin/products/new">+ Add product</a><a class="btn" href="/admin/offers/new">+ New offer</a><% if (user.role === 'owner') { %><a class="btn" href="/admin/finance#add">+ Income / expense</a><% } %></div></div>
+
+<% if (user.role === 'owner') { %>
+<section class="box"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Store season</h2><span class="muted" style="font-size:13px">Customers now see: <strong><%= THEMES[themeLive].name %></strong></span></div>
+  <div class="seasons" style="margin-top:12px">
+    <% [['auto', 'Automatic', 'linear-gradient(135deg,' + ORDER.map(k => THEMES[k].swatches[2]).join(',') + ')']].concat(ORDER.map(k => [k, THEMES[k].name, THEMES[k].swatches[2]])).forEach(([k, label, col]) => { %>
+    <form method="post" action="/admin/season"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="theme" value="<%= k %>">
+      <button class="season <%= themeSetting === k ? 'on' : '' %>" aria-pressed="<%= themeSetting === k %>"><span class="d" style="background:<%= col %>"></span><%= label %><%= k === 'auto' ? ' (' + THEMES[autoSeason].season + ' now)' : '' %></button></form>
+    <% }) %>
+    <a class="btn sm" href="/admin/theme" style="align-self:center">Preview themes</a>
+  </div></section>
+<% } %>
+
+<% if (payMode !== 'live' && user.role === 'owner') { %><div class="note"><strong>Online payments are in test mode.</strong> Customers see a practice payment screen. Add your Razorpay keys to go live — see the setup guide (README).</div><% } %>
+
+<div class="kpi">
+  <a class="stat" href="/admin/orders"><b><%= today.n %></b><span>Orders today · <%= inr(today.s) %></span></a>
+  <a class="stat" href="/admin/orders?status=placed"><b><%= newOrders %></b><span>New orders to confirm</span></a>
+  <a class="stat" href="/admin/inquiries"><b><%= newInquiries %></b><span>Inquiries to answer</span></a>
+  <a class="stat" href="/admin/inquiries"><b><%= waClicks %></b><span>WhatsApp chats started (7 days)</span></a>
+  <% if (user.role === 'owner') { %>
+  <a class="stat" href="/admin/finance"><b class="money"><%= inr(mo.income) %></b><span>Income this month</span></a>
+  <a class="stat" href="/admin/finance"><b class="money <%= mo.net >= 0 ? 'up' : 'down' %>"><%= inr(mo.net) %></b><span>Profit this month (after <%= inr(mo.spent) %> expenses)</span></a>
+  <% } %>
+  <a class="stat" href="/admin/stock"><b><%= stockTotal.pieces %></b><span>Pieces in stock · <%= low.length %> running low</span></a>
+  <a class="stat" href="/admin/offers"><b><%= liveOffers.length %></b><span>Offers running now</span></a>
+  <% if (user.role === 'owner') { %><a class="stat" href="/admin/review"><b><%= pendingCount %></b><span>Waiting for your approval</span></a><% } %>
+</div>
+
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr))">
+  <section class="box"><div class="row" style="justify-content:space-between"><h2>Inquiries to answer</h2><a href="/admin/inquiries" style="font-size:14px">All inquiries</a></div>
+    <% if (!inquiries.length) { %><p class="muted">No open inquiries.</p><% } %>
+    <table><% inquiries.forEach(i => { const r = wa.to(i.phone, `Hi ${i.name || ''}, this is ${st.store_name}. Thank you for your message! `); %><tr><td><strong><%= i.name %></strong> <span class="pill p-<%= i.status %>"><%= i.status === 'new' ? 'New' : 'Follow up' %></span><br><span class="muted" style="font-size:13px"><%= INQ_KINDS[i.kind] || 'Question' %><%= i.product_name ? ' · ' + i.product_name : '' %> — <%= (i.message || '').slice(0, 70) %></span></td><td><% if (r) { %><a class="btn sm wa" href="<%= r %>" target="_blank" rel="noopener">Reply</a><% } %></td></tr><% }) %></table>
+  </section>
+  <section class="box"><div class="row" style="justify-content:space-between"><h2>Recent orders</h2><a href="/admin/orders" style="font-size:14px">All orders</a></div>
+    <% if (!recent.length) { %><p class="muted">No orders yet.</p><% } %>
+    <table><% recent.forEach(o => { %><tr><td><a href="/admin/orders/<%= o.id %>"><%= o.number %></a><br><span class="muted" style="font-size:13px"><%= o.name %></span></td><td class="money"><%= inr(o.total) %></td><td><span class="pill p-<%= o.status %>"><%= statusLabel(o.status) %></span></td></tr><% }) %></table>
+  </section>
+  <section class="box"><div class="row" style="justify-content:space-between"><h2>Low stock</h2><a href="/admin/stock?f=low" style="font-size:14px">Update stock</a></div>
+    <% if (!low.length) { %><p class="muted">Everything is well stocked.</p><% } %>
+    <table><% low.forEach(p => { %><tr><td><a href="/admin/stock?f=low"><%= p.name %></a></td><td class="muted" style="font-size:13px"><%= Object.entries(p.sizes).filter(([s,n]) => n <= 2).map(([s,n]) => (s === 'Free Size' ? '' : s + ': ') + n + ' left').join(' · ') %></td></tr><% }) %></table>
+  </section>
+  <section class="box"><div class="row" style="justify-content:space-between"><h2>Offers running</h2><a href="/admin/offers" style="font-size:14px">Manage offers</a></div>
+    <% if (!liveOffers.length) { %><p class="muted">No offers running. <a href="/admin/offers/new">Start one</a>.</p><% } %>
+    <table><% liveOffers.forEach(o => { %><tr><td><strong><%= o.title %></strong><br><span class="muted" style="font-size:13px"><%= o.code ? 'Code ' + o.code + ' · ' : '' %><%= o.kind === 'percent' ? o.value + '% off' : inr(o.value) + ' off' %><%= o.ends_at ? ' · ends ' + String(o.ends_at).slice(0, 10) : '' %></span></td></tr><% }) %></table>
+  </section>
+  <section class="box"><h2>My submissions</h2>
+    <% if (!mine.length) { %><p class="muted">Nothing in progress.</p><% } %>
+    <table><% mine.forEach(m => { %><tr><td><a href="/admin/<%= m.type %>/<%= m.id %>"><%= m.title || 'Untitled' %></a><br><span class="muted" style="font-size:13px"><%= TYPES[m.type].one %><%= m.note ? ' · Owner note: ' + m.note : '' %></span></td><td><span class="pill p-<%= m.status %>"><%= { draft:'Draft', pending:'Awaiting owner', rejected:'Changes requested', scheduled:'Scheduled' }[m.status] %></span></td></tr><% }) %></table>
+  </section>
+  <section class="box"><h2>Recent activity</h2>
+    <table><% activity.forEach(a => { %><tr><td style="font-size:14px"><strong><%= a.name || 'System' %></strong> <%= a.action %> <span class="muted"><%= a.detail %></span></td><td class="muted" style="font-size:12px;white-space:nowrap"><%= a.created_at.slice(5, 16) %></td></tr><% }) %></table>
+  </section>
+</div>
+<%- include('_bottom') %>

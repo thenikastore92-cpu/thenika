@@ -1,0 +1,22 @@
+<%- include('../partials/head') %><%- include('../partials/header') %>
+<div class="wrap"><div class="done">
+  <div class="tick"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div>
+  <h1 style="font-size:calc(42px * var(--hsize))">Thank you, <%= o.name.split(' ')[0] %>!</h1>
+  <p class="lead">Your order <strong><%= o.number %></strong> is <%= o.pay_status === 'paid' ? 'paid and' : '' %> confirmed. We’ll send updates to <%= o.email %>.</p>
+  <div class="receipt">
+    <% o.items.forEach(it => { %><div class="row" style="justify-content:space-between;padding:6px 0"><span><%= it.name %> <span class="muted">· <%= [it.colour, it.size === 'Free Size' ? 'Unstitched' : it.size, 'Qty ' + it.qty].filter(Boolean).join(' · ') %></span></span><span><%= inr(it.total) %></span></div><% }) %>
+    <dl style="display:grid;grid-template-columns:1fr auto;gap:6px;margin:12px 0 0;border-top:1px solid var(--line);padding-top:12px">
+      <dt>Subtotal</dt><dd style="margin:0"><%= inr(o.subtotal) %></dd>
+      <% if (o.discount) { %><dt>Discount<%= o.coupon ? ' (' + o.coupon + ')' : '' %></dt><dd style="margin:0">− <%= inr(o.discount) %></dd><% } %>
+      <dt>Shipping</dt><dd style="margin:0"><%= o.shipping ? inr(o.shipping) : 'Free' %></dd>
+      <% if (o.cod_fee) { %><dt>COD fee</dt><dd style="margin:0"><%= inr(o.cod_fee) %></dd><% } %>
+      <dt><strong>Total</strong></dt><dd style="margin:0"><strong><%= inr(o.total) %></strong></dd>
+    </dl>
+    <p class="muted" style="margin:14px 0 0;font-size:14px">Payment: <%= o.pay_method === 'cod' ? 'Cash on delivery' : o.pay_status === 'paid' ? 'Paid online' : 'Pending' %> · Status: <%= statusLabel(o.status) %><br>Delivering to: <%= [o.address1, o.address2, o.city, o.state, o.pincode].filter(Boolean).join(', ') %></p>
+  </div>
+  <% const waO = wa.owner(`Hi ${st.store_name}! I just placed order ${o.number} (${inr(o.total)}, ${o.pay_method === 'cod' ? 'Cash on delivery' : 'paid online'}).\nName: ${o.name}\nPhone: ${o.phone}\nItems: ${o.items.map(it => it.name + ' x' + it.qty).join(', ')}\nTrack: ${siteUrl}/order/${o.number}?t=${o.token}`); if (waO) { %>
+  <a class="btn accent" href="<%= waO %>" target="_blank" rel="noopener"><span class="dot" style="background:#1F9D57"><%- IC.wa %></span>Send order details on WhatsApp</a><% } %>
+  <p class="muted" style="font-size:14px">Bookmark this page to check your order status.</p>
+  <a class="btn" href="/shop">Continue shopping</a>
+</div></div>
+<%- include('../partials/footer') %>

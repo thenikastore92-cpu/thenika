@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Create owner login</title><meta name="robots" content="noindex"><link rel="stylesheet" href="/css/admin.css"></head>
+<body><form class="login" method="post" action="/admin/setup"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="token" value="<%= token %>">
+<h1>Welcome to <%= st.store_name %></h1><p class="sub" style="margin-bottom:18px">Create the owner login for your admin panel. This link works only once.</p>
+<% if (error) { %><div class="err"><%= error %></div><% } %>
+<div class="fld"><label class="l" for="n">Your name</label><input class="in" id="n" name="name" autocomplete="name"></div>
+<div class="fld"><label class="l" for="e">Email</label><input class="in" id="e" name="email" type="email" required autocomplete="email"></div>
+<div class="fld"><label class="l" for="p">Password (min. 8 characters)</label><input class="in" id="p" name="password" type="password" minlength="8" required autocomplete="new-password"></div>
+<div class="fld"><label class="l" for="p2">Password again</label><input class="in" id="p2" name="password2" type="password" minlength="8" required autocomplete="new-password"></div>
+<button class="btn pri" style="width:100%">Create owner login</button></form></body></html>

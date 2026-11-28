@@ -1,0 +1,21 @@
+<%- include('../partials/head') %><%- include('../partials/header') %>
+<div class="wrap"><div class="done">
+  <h1 style="font-size:calc(40px * var(--hsize))">Complete your payment</h1>
+  <p class="muted">Order <strong><%= order.number %></strong> · Amount <strong><%= inr(order.total) %></strong></p>
+  <% if (failed) { %><div class="alert" role="alert">The payment didn’t go through. No money was taken — please try again.</div><% } %>
+  <% if (live) { %>
+    <button class="btn" id="rzp" data-key="<%= keyId %>" data-order="<%= order.rzp_order_id %>" data-amount="<%= order.total * 100 %>" data-name="<%= st.store_name %>" data-prefill-name="<%= order.name %>" data-prefill-email="<%= order.email %>" data-prefill-phone="<%= order.phone %>" data-color="#C2185B">Pay <%= inr(order.total) %></button>
+    <form method="post" action="/pay/verify" id="rzp-done"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="razorpay_order_id"><input type="hidden" name="razorpay_payment_id"><input type="hidden" name="razorpay_signature"></form>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script src="/js/pay.js"></script>
+  <% } else { %>
+    <p class="demo">Practice payment screen — online payments are not connected yet, so no money is taken. Choose an outcome to test the store.</p>
+    <form method="post" action="/pay/demo" class="row" style="justify-content:center">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <button class="btn" name="result" value="success">Simulate successful payment</button>
+      <button class="btn ghost" name="result" value="fail">Simulate failed payment</button>
+    </form>
+  <% } %>
+  <a class="link" href="/checkout">Change payment method</a>
+</div></div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,52 @@
+<%- include('_top') %>
+<div class="top"><div><h1>WhatsApp</h1><p class="sub">Your sales bot answers customers 24×7 — new arrivals, offers, order tracking, delivery questions — and hands over to your team when a person is needed. Every chat appears here.</p></div>
+  <span class="pill <%= live ? 'p-live' : 'p-pending' %>" style="font-size:13px;padding:6px 12px"><%= live ? 'Connected to WhatsApp' : 'Practice mode — not connected yet' %></span></div>
+<% if (!live) { %><div class="note"><strong>Practice mode.</strong> The bot works, but messages aren’t sent to real WhatsApp until your WhatsApp Business API number is connected (see the setup guide). Use <em>Try the bot</em> below to chat with it as a customer would.</div><% } %>
+
+<div class="wa-wrap">
+  <aside class="box wa-list"><h2>Chats</h2>
+    <% if (!chats.length) { %><p class="muted">No chats yet. Try the bot below.</p><% } %>
+    <% chats.forEach(c => { %><a href="?c=<%= c.phone %>" class="<%= cur && cur.phone === c.phone ? 'on' : '' %>">
+      <span><strong><%= c.name || '+' + c.phone %></strong><% if (c.needs_reply) { %> <span class="pill p-new">Needs reply</span><% } %><% if (c.bot_paused) { %> <span class="pill p-draft">Bot paused</span><% } %><br>
+      <span class="muted" style="font-size:13px"><%= (c.last_body || '').replace(/\s+/g, ' ').slice(0, 60) %></span></span>
+      <span class="muted" style="font-size:11px;white-space:nowrap"><%= (c.last_at || '').slice(5, 16) %></span></a><% }) %>
+  </aside>
+  <section class="box wa-thread">
+    <% if (!cur) { %><p class="muted">Choose a chat on the left, or try the bot below.</p><% } else { %>
+    <div class="row" style="justify-content:space-between;margin-bottom:10px"><div><h2 style="margin:0"><%= cur.name || 'Customer' %></h2><span class="muted">+<%= cur.phone %></span></div>
+      <div class="row">
+        <form method="post" action="/admin/whatsapp/chat"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="phone" value="<%= cur.phone %>"><input type="hidden" name="action" value="<%= cur.bot_paused ? 'resume' : 'pause' %>"><button class="btn sm"><%= cur.bot_paused ? 'Let the bot answer again' : 'Pause bot — I’ll reply' %></button></form>
+        <% if (cur.needs_reply) { %><form method="post" action="/admin/whatsapp/chat"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="phone" value="<%= cur.phone %>"><input type="hidden" name="action" value="done"><button class="btn sm">Mark answered</button></form><% } %>
+      </div></div>
+    <div class="msgs">
+      <% thread.forEach(m => { const btns = (m.kind || '').startsWith('buttons:') ? JSON.parse(m.kind.slice(8)) : (m.kind || '').startsWith('list:') ? JSON.parse(m.kind.slice(5)) : null; %>
+      <div class="msg <%= m.dir %>"><div class="bub"><%= m.body %><% if (btns) { %><div class="qr"><% btns.forEach(b => { %><span><%= b[1] %></span><% }) %></div><% } %></div>
+        <div class="meta"><%= m.dir === 'in' ? 'Customer' : m.by_name ? m.by_name : m.kind === 'template' ? 'Order update' : 'Bot' %> · <%= m.created_at.slice(5, 16) %><%= m.status && m.status !== 'sent' && m.dir === 'out' ? ' · ' + m.status : '' %></div></div><% }) %>
+      <span id="end"></span>
+    </div>
+    <form method="post" action="/admin/whatsapp/send" class="row" style="margin-top:12px;flex-wrap:nowrap"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="phone" value="<%= cur.phone %>">
+      <input class="in" name="text" placeholder="Type a reply…" aria-label="Reply" required autocomplete="off"><button class="btn wa">Send</button></form>
+    <% if (live && !open) { %><p class="muted" style="font-size:13px;margin:8px 0 0">The customer last wrote more than 24 hours ago — WhatsApp only allows free-form replies within 24 hours. Use the “Reply on WhatsApp” button from your phone instead.</p><% } %>
+    <% } %>
+  </section>
+</div>
+
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr))">
+  <form class="box" method="post" action="/admin/whatsapp/try"><input type="hidden" name="_csrf" value="<%= csrf %>"><h2>Try the bot</h2>
+    <p class="muted" style="margin-top:-6px">Send a message as if you were a customer. Try “Hi”, “new”, “offers”, an order number, or a question.</p>
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:10px"><div class="fld"><label class="l" for="tph">Customer phone</label><input class="in" id="tph" name="phone" value="<%= cur ? cur.phone : '919999900000' %>"></div>
+      <div class="fld"><label class="l" for="tnm">Name</label><input class="in" id="tnm" name="name" value="<%= cur && cur.name ? cur.name : 'Test customer' %>"></div></div>
+    <div class="row" style="margin-bottom:10px"><% [['Hi','Hi'],['new','New arrivals'],['offers','Offers'],['track','Track order'],['help','Delivery'],['human','Talk to us'],['1','Pick 1']].forEach(([v, l]) => { %><button class="btn sm" name="text" value="<%= v %>"><%= l %></button><% }) %></div>
+    <div class="row" style="flex-wrap:nowrap"><input class="in" name="text" placeholder="…or type a message" aria-label="Message"><button class="btn pri">Send</button></div>
+  </form>
+  <% if (user.role === 'owner') { %>
+  <form class="box" method="post" action="/admin/whatsapp/settings"><input type="hidden" name="_csrf" value="<%= csrf %>"><h2>Bot settings</h2>
+    <label class="chk fld"><input type="checkbox" name="wa_bot" value="1" <%= s.wa_bot !== '0' ? 'checked' : '' %>> Bot answers customers automatically</label>
+    <label class="chk fld"><input type="checkbox" name="wa_order_updates" value="1" <%= s.wa_order_updates !== '0' ? 'checked' : '' %>> Send customers order updates on WhatsApp</label>
+    <div class="fld"><label class="l" for="wwel">Welcome line</label><textarea class="in" id="wwel" name="wa_welcome" style="min-height:70px"><%= s.wa_welcome %></textarea></div>
+    <div class="fld"><label class="l" for="whr">Reply time shown to customers</label><input class="in" id="whr" name="wa_hours" value="<%= s.wa_hours %>"></div>
+    <p class="muted" style="font-size:13px">Menu: <%= MENU.map(m => m[1]).join(' · ') %>. <%= hasTemplate ? 'Order-update template connected.' : 'Order updates outside a chat need an approved WhatsApp template (see setup guide).' %></p>
+    <button class="btn pri">Save</button>
+  </form><% } %>
+</div>
+<%- include('_bottom') %>

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= title %> · <%= st.store_name %> admin</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="/css/admin.css"><script src="/js/site.js" defer></script></head>
+<body><div class="shell">
+<nav class="side" aria-label="Admin">
+  <div class="brand"><%= st.store_name.toUpperCase() %><small><%= user.role === 'owner' ? 'Owner' : 'Staff' %> workspace</small></div>
+  <% const L = (href, label, extra) => `<a href="${href}" class="${path === href.replace('/admin','') || (href !== '/admin' && ('/admin' + path).startsWith(href)) ? 'on' : ''}">${label}${extra ? `<span class="badge">${extra}</span>` : ''}</a>`; %>
+  <%- L('/admin', 'Dashboard') %>
+  <% if (user.role === 'owner') { %><%- L('/admin/review', 'Approvals', pendingCount || '') %><% } %>
+  <div class="grp">Sales</div>
+  <%- L('/admin/orders', 'Orders', newOrders || '') %><%- L('/admin/whatsapp', 'WhatsApp', waWaiting || '') %><%- L('/admin/inquiries', 'Inquiries', newInquiries || '') %>
+  <% if (user.role === 'owner') { %><%- L('/admin/finance', 'Finance') %><% } %>
+  <div class="grp">Catalogue</div>
+  <%- L('/admin/products', 'Products') %><%- L('/admin/stock', 'Stock') %><%- L('/admin/collections', 'Collections') %><%- L('/admin/offers', 'Offers &amp; coupons') %><%- L('/admin/testimonials', 'Testimonials') %>
+  <% if (user.role === 'owner') { %><div class="grp">Store</div><%- L('/admin/team', 'Staff') %><%- L('/admin/theme', 'Seasonal theme') %><%- L('/admin/settings', 'Settings &amp; pages') %><% } %>
+  <a href="/" target="_blank" rel="noopener">View store ↗</a>
+  <div class="me">Signed in as <strong style="color:#fff"><%= user.name %></strong><br><a href="/admin/account" style="padding:0;display:inline;text-decoration:underline">My password</a> ·
+    <form method="post" action="/admin/logout" style="display:inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><button>Sign out</button></form></div>
+</nav>
+<main class="main" id="main">
+<% if (flash) { %><div class="flash" role="status"><%= flash %></div><% } %>

@@ -1,0 +1,29 @@
+<%- include('_top') %>
+<div class="top"><div><h1>Staff</h1><p class="sub">Staff can add products, offers and testimonials, update stock, handle orders and reply to inquiries. Only owners publish, see finance, change the season theme and settings.</p></div></div>
+<div class="tbl" style="margin-bottom:18px"><table>
+  <thead><tr><th>Name</th><th>Job &amp; phone</th><th>Access</th><th>Last active</th><th>Actions (30 days)</th><th>Reset password</th><th></th></tr></thead>
+  <tbody><% users.forEach(u => { const waS = u.phone ? wa.to(u.phone, 'Hi ' + u.name.split(' ')[0] + ', ') : null; %><tr>
+    <td><strong><%= u.name %></strong><br><span class="muted" style="font-size:13px"><%= u.email %></span></td>
+    <td><form method="post" action="/admin/team/<%= u.id %>" class="row" style="flex-wrap:nowrap;gap:6px"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="action" value="details">
+      <input class="in" name="job" value="<%= u.job || '' %>" placeholder="e.g. Packing, Sales" aria-label="Job for <%= u.name %>" style="width:130px;min-height:34px">
+      <input class="in" name="phone" value="<%= u.phone || '' %>" placeholder="Phone" aria-label="Phone for <%= u.name %>" style="width:120px;min-height:34px"><button class="btn sm">Save</button>
+      <% if (waS) { %><a class="btn sm wa" href="<%= waS %>" target="_blank" rel="noopener">WhatsApp</a><% } %></form></td>
+    <td><%= u.role === 'owner' ? 'Owner' : 'Staff' %> <span class="pill p-<%= u.active ? 'live' : 'hidden' %>"><%= u.active ? 'Active' : 'Disabled' %></span></td>
+    <td class="muted" style="font-size:13px"><%= u.last_seen ? u.last_seen.slice(0, 16).replace('T', ' ') + ' UTC' : 'Never' %></td>
+    <td><%= acts[u.id] || 0 %></td>
+    <td><form method="post" action="/admin/team/<%= u.id %>" class="row" style="flex-wrap:nowrap"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="action" value="reset"><input class="in" aria-label="New password for <%= u.name %>" name="password" type="password" placeholder="New password" minlength="8" style="width:140px;min-height:34px"><button class="btn sm">Set</button></form></td>
+    <td><% if (u.id !== user.id) { %><form method="post" action="/admin/team/<%= u.id %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="action" value="toggle"><button class="btn sm <%= u.active ? 'warn' : '' %>"><%= u.active ? 'Disable' : 'Enable' %></button></form><% } %></td>
+  </tr><% }) %></tbody>
+</table></div>
+<form class="box" method="post"><input type="hidden" name="_csrf" value="<%= csrf %>"><h2>Add a staff member</h2>
+  <div class="grid">
+    <div class="fld"><label class="l" for="tn">Name</label><input class="in" id="tn" name="name" required></div>
+    <div class="fld"><label class="l" for="te">Email (used to sign in)</label><input class="in" id="te" name="email" type="email" required></div>
+    <div class="fld"><label class="l" for="tph">Phone / WhatsApp</label><input class="in" id="tph" name="phone"></div>
+    <div class="fld"><label class="l" for="tj">Job</label><input class="in" id="tj" name="job" placeholder="e.g. Catalogue & photos"></div>
+    <div class="fld"><label class="l" for="tp">Password (min. 8 characters)</label><input class="in" id="tp" name="password" type="password" minlength="8" required></div>
+    <div class="fld"><label class="l" for="tr">Access</label><select class="in" id="tr" name="role"><option value="staff">Staff</option><option value="owner">Owner (full access)</option></select></div>
+  </div><button class="btn pri">Add member</button>
+</form>
+<p class="muted" style="font-size:13px">See who did what in “Recent activity” on the dashboard.</p>
+<%- include('_bottom') %>

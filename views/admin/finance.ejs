@@ -1,0 +1,55 @@
+<%- include('_top') %>
+<% const [Y, M] = month.split('-').map(Number); const label = (m) => new Date(m + '-01T00:00:00').toLocaleString('en-IN', { month: 'short', year: 'numeric' });
+   const prev = M === 1 ? `${Y - 1}-12` : `${Y}-${String(M - 1).padStart(2, '0')}`; const next = M === 12 ? `${Y + 1}-01` : `${Y}-${String(M + 1).padStart(2, '0')}`; %>
+<div class="top"><div><h1>Finance</h1><p class="sub">Website orders are added automatically. Record WhatsApp, Instagram and shop sales and every expense here to see your real profit.</p></div>
+  <div class="row"><a class="btn sm" href="?m=<%= prev %>">← <%= label(prev) %></a><strong><%= label(month) %></strong><a class="btn sm" href="?m=<%= next %>"><%= label(next) %> →</a><a class="btn sm" href="/admin/finance.csv">Download all (CSV)</a></div></div>
+
+<div class="kpi">
+  <div class="stat"><b class="money"><%= inr(cur.online.s) %></b><span>Website sales · <%= cur.online.n %> orders</span></div>
+  <div class="stat"><b class="money"><%= inr(cur.other) %></b><span>WhatsApp, Instagram &amp; shop sales</span></div>
+  <div class="stat"><b class="money"><%= inr(cur.spent) %></b><span>Expenses</span></div>
+  <div class="stat"><b class="money <%= cur.net >= 0 ? 'up' : 'down' %>"><%= inr(cur.net) %></b><span>Profit (income − expenses)</span></div>
+  <div class="stat"><b class="money"><%= inr(stockValue.retail) %></b><span>Stock on hand at selling price · <%= stockValue.pieces %> pcs<%= stockValue.cost ? ' · cost ' + inr(stockValue.cost) : '' %></span></div>
+</div>
+
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(360px,1fr))">
+  <section class="box"><h2>Last 6 months</h2>
+    <% const max = Math.max(1, ...trend.map(t => Math.max(t.income, t.spent))); %>
+    <div class="bars" role="img" aria-label="Income and expenses for the last six months">
+      <% trend.forEach(t => { %><div class="b"><div class="pair"><span style="height:<%= Math.round(t.income / max * 100) %>%;background:#C2185B" title="Income <%= inr(t.income) %>"></span><span style="height:<%= Math.round(t.spent / max * 100) %>%;background:#D9B9A6" title="Expenses <%= inr(t.spent) %>"></span></div><%= label(t.month).split(' ')[0] %></div><% }) %>
+    </div>
+    <div class="legend" style="margin-top:8px"><span><i style="background:#C2185B"></i>Income</span><span><i style="background:#D9B9A6"></i>Expenses</span></div>
+    <table style="margin-top:12px"><thead><tr><th>Month</th><th>Income</th><th>Expenses</th><th>Profit</th></tr></thead>
+      <tbody><% trend.slice().reverse().forEach(t => { %><tr><td><a href="?m=<%= t.month %>"><%= label(t.month) %></a></td><td class="money"><%= inr(t.income) %></td><td class="money"><%= inr(t.spent) %></td><td class="money <%= t.net >= 0 ? 'up' : 'down' %>"><%= inr(t.net) %></td></tr><% }) %></tbody></table>
+  </section>
+  <section class="box" id="add"><h2>Add income or expense</h2>
+    <form method="post" action="/admin/finance"><input type="hidden" name="_csrf" value="<%= csrf %>">
+      <div class="row" style="margin-bottom:12px"><label class="chk"><input type="radio" name="kind" value="income" checked data-kind> Income (sale)</label><label class="chk"><input type="radio" name="kind" value="expense" data-kind> Expense</label></div>
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
+        <div class="fld"><label class="l" for="fa">Amount (₹)</label><input class="in" id="fa" name="amount" inputmode="numeric" required></div>
+        <div class="fld"><label class="l" for="fd">Date</label><input class="in" id="fd" name="day" type="date" value="<%= today %>"></div>
+        <div class="fld"><label class="l" for="fc">Category</label><select class="in" id="fc" name="category">
+          <optgroup label="Income" data-for="income"><% INCOME_CATS.forEach(c => { %><option><%= c %></option><% }) %></optgroup>
+          <optgroup label="Expense" data-for="expense"><% EXPENSE_CATS.forEach(c => { %><option><%= c %></option><% }) %></optgroup></select></div>
+        <div class="fld"><label class="l" for="fm">Paid by</label><select class="in" id="fm" name="mode"><% MODES.forEach(m => { %><option><%= m %></option><% }) %></select></div>
+      </div>
+      <div class="fld"><label class="l" for="fn">Note</label><input class="in" id="fn" name="note" placeholder="e.g. Priya — 2 Chanderi sets via WhatsApp"></div>
+      <button class="btn pri">Save entry</button>
+    </form>
+    <% if (cur.byCat.length) { %><h2 style="margin-top:22px">Where the money went — <%= label(month) %></h2>
+    <table><% cur.byCat.forEach(c => { %><tr><td><%= c.category %></td><td class="money"><%= inr(c.s) %></td><td style="width:40%"><div style="height:8px;border-radius:4px;background:#D9B9A6;width:<%= Math.round(c.s / cur.spent * 100) %>%"></div></td></tr><% }) %></table><% } %>
+  </section>
+</div>
+
+<section class="box"><h2>Entries — <%= label(month) %></h2>
+  <% if (!entries.length && !orders.length) { %><p class="muted">Nothing recorded for this month yet.</p><% } %>
+  <div style="overflow-x:auto"><table>
+    <thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Note</th><th>Amount</th><th></th></tr></thead>
+    <tbody>
+      <% entries.forEach(e => { %><tr><td><%= e.day %></td><td><span class="pill p-<%= e.kind === 'income' ? 'paid' : 'cancelled' %>"><%= e.kind === 'income' ? 'Income' : 'Expense' %></span></td><td><%= e.category %><br><span class="muted" style="font-size:12px"><%= e.mode %><%= e.by_name ? ' · by ' + e.by_name : '' %></span></td><td><%= e.note %></td><td class="money"><%= e.kind === 'expense' ? '− ' : '' %><%= inr(e.amount) %></td>
+        <td><form method="post" action="/admin/finance/<%= e.id %>/delete"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn sm warn" data-confirm="Remove this entry?">Remove</button></form></td></tr><% }) %>
+      <% orders.forEach(o => { %><tr><td><%= o.created_at.slice(0, 10) %></td><td><span class="pill p-paid">Income</span></td><td>Website order<br><span class="muted" style="font-size:12px"><%= o.pay_method === 'cod' ? 'Cash on delivery' : 'Online' %></span></td><td><a href="/admin/orders/<%= o.id %>"><%= o.number %></a> · <%= o.name %></td><td class="money"><%= inr(o.total) %></td><td></td></tr><% }) %>
+    </tbody></table></div>
+</section>
+<script src="/js/admin-finance.js" defer></script>
+<%- include('_bottom') %>

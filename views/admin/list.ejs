@@ -1,0 +1,25 @@
+<%- include('_top') %>
+<% const stLabel = (r) => r.review_status === 'pending' ? ['pending','Awaiting owner'] : r.review_status === 'scheduled' ? ['scheduled','Scheduled'] : r.review_status === 'rejected' ? ['rejected','Changes requested'] : r.review_status === 'draft' && r.pending ? ['draft','Draft'] : r.is_live ? ['live','Live'] : ['hidden','Hidden']; %>
+<div class="top"><div><h1><%= t.label %></h1><p class="sub"><%= user.role === 'owner' ? 'You can publish directly, or approve what staff submit.' : 'Changes go live after the owner approves them.' %></p></div><a class="btn pri" href="/admin/<%= type %>/new">+ New <%= t.one %></a></div>
+<div class="tbl"><table>
+  <thead><tr><% if (type === 'products' || type === 'collections') { %><th></th><% } %><th><%= t.fields[0].label %></th><% if (type === 'products') { %><th>Price</th><th>Stock</th><% } %><% if (type === 'offers') { %><th>Code</th><th>Dates</th><% } %><th>Status</th><th>Last change</th><th></th></tr></thead>
+  <tbody>
+  <% if (!rows.length) { %><tr><td colspan="7" class="muted" style="padding:28px">Nothing here yet.</td></tr><% } %>
+  <% rows.forEach(r => { const v = r.pending || r; const [cls, lab] = stLabel(r); %>
+  <tr>
+    <% if (type === 'products' || type === 'collections') { %><td><div class="thumb"><% const src = type === 'products' ? (v.images || [])[0] : v.image; if (src) { %><img src="<%= src %>" alt=""><% } else if (type === 'products') { %><%- img({ ...v, id: r.id }, 0, '90%').svg %><% } %></div></td><% } %>
+    <td><a href="/admin/<%= type %>/<%= r.id %>"><strong><%= v[t.title] || 'Untitled' %></strong></a><% if (r.pending && r.is_live) { %><br><span class="muted" style="font-size:12px">Live version shown on store; changes waiting</span><% } %><% if (r.review_note && r.review_status === 'rejected') { %><br><span style="font-size:12px;color:#8A2B1E">Owner note: <%= r.review_note %></span><% } %></td>
+    <% if (type === 'products') { const stock = Object.values(v.sizes || {}).reduce((a, n) => a + n, 0); %><td><%= inr(v.price) %></td><td><%= stock %></td><% } %>
+    <% if (type === 'offers') { %><td><%= v.code || '—' %></td><td style="font-size:13px"><%= v.starts_at || 'now' %> → <%= v.ends_at || 'no end' %></td><% } %>
+    <td><span class="pill p-<%= cls %>"><%= lab %></span></td>
+    <td class="muted" style="font-size:13px"><%= r.updated_at.slice(0, 16) %><%= r.by_name ? ' · ' + r.by_name : '' %></td>
+    <td><div class="row" style="justify-content:flex-end;flex-wrap:nowrap">
+      <a class="btn sm" href="/admin/<%= type %>/<%= r.id %>">Edit</a>
+      <% if (user.role === 'owner' && r.review_status === 'pending') { %><a class="btn sm pri" href="/admin/review/<%= type %>/<%= r.id %>">Review</a><% } %>
+      <% if (user.role === 'owner' && r.slug) { %><form method="post" action="/admin/<%= type %>/<%= r.id %>/visibility"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="live" value="<%= r.is_live ? 0 : 1 %>"><button class="btn sm"><%= r.is_live ? 'Hide' : 'Show' %></button></form><% } %>
+    </div></td>
+  </tr>
+  <% }) %>
+  </tbody>
+</table></div>
+<%- include('_bottom') %>

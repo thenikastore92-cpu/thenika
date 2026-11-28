@@ -1,0 +1,26 @@
+<%- include('_top') %>
+<div class="top"><div><h1>Seasonal theme</h1><p class="sub">Four looks, one for each Indian season. Switch any time, or choose Automatic and the store changes by itself as the season turns. Preview first — only you see a preview.</p></div></div>
+<form method="post" action="/admin/season" class="box row" style="justify-content:space-between"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="theme" value="auto"><input type="hidden" name="back" value="/admin/theme">
+  <div><strong>Automatic by season</strong> <% if (current === 'auto') { %><span class="pill p-live">On</span><% } %><br><span class="muted" style="font-size:14px">Spring Feb–Mar · Summer Apr–Jun · Monsoon Jul–Sep · Winter Oct–Jan. Right now that’s <strong><%= THEMES[autoSeason].name %></strong>.</span></div>
+  <% if (current !== 'auto') { %><button class="btn pri">Turn on Automatic</button><% } %>
+</form>
+<div class="themes">
+<% ORDER.forEach(k => { const th = THEMES[k]; const [bg, t1, btn, acc, ink] = th.swatches; %>
+  <div class="th <%= k === live ? 'cur' : '' %>">
+    <div class="mock" style="background:<%= bg %>;border:1px solid #EFE0D8">
+      <div style="height:12px;background:<%= ink %>"></div>
+      <div style="flex:1;display:flex;gap:10px;align-items:center;padding:12px">
+        <div style="flex:1;display:flex;flex-direction:column;gap:8px"><span style="font-family:Georgia,serif;font-size:20px;color:<%= ink %>"><%= st.store_name %></span><span style="align-self:flex-start;background:<%= btn %>;color:#fff;border-radius:999px;font-size:11px;padding:5px 12px">Shop now</span></div>
+        <div style="width:60px;height:80px;border-radius:8px;background:<%= t1 %>;display:flex;align-items:center;justify-content:center"><div style="width:26px;height:26px;border-radius:50%;background:<%= btn %>"></div></div>
+      </div>
+    </div>
+    <div class="sw"><% th.swatches.forEach(c => { %><span style="background:<%= c %>"></span><% }) %></div>
+    <div><strong><%= th.name %></strong> <span class="muted" style="font-size:13px"><%= th.months %></span><% if (k === live) { %> <span class="pill p-live">Live<%= current === 'auto' ? ' (auto)' : '' %></span><% } %><br><span class="muted" style="font-size:13px"><%= th.mood %></span></div>
+    <div class="row">
+      <a class="btn sm" href="/theme-preview/<%= k %>" target="_blank" rel="noopener">Preview store ↗</a>
+      <% if (!(k === current)) { %><form method="post" action="/admin/season"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="theme" value="<%= k %>"><input type="hidden" name="back" value="/admin/theme"><button class="btn sm pri" data-confirm="Make <%= th.name %> live for all customers? (Automatic switching will be turned off.)">Use this season</button></form><% } %>
+    </div>
+  </div>
+<% }) %>
+</div>
+<%- include('_bottom') %>

@@ -1,0 +1,37 @@
+<%- include('_top') %>
+<div class="top"><div><a href="/admin/<%= type %>" class="muted">← <%= t.label %></a><h1><%= row ? 'Edit ' + t.one : 'New ' + t.one %></h1>
+  <p class="sub"><% if (!row) { %>Fill in the details, then submit for the owner’s approval.<% } else if (row.review_status === 'pending') { %>Waiting for the owner’s approval — you can still make changes.<% } else if (row.review_status === 'scheduled') { %>Approved and scheduled to go live on <%= new Date(row.publish_at).toLocaleString('en-IN') %>.<% } else if (row.is_live) { %>This is live. Your edits are saved as a new version and go live after approval.<% } else { %>Not live yet.<% } %></p></div>
+  <% if (row && row.id) { %><a class="btn" href="/admin/review/<%= type %>/<%= row.id %>/preview" target="_blank" rel="noopener">Preview ↗</a><% } %></div>
+<% if (row && row.review_status === 'rejected' && row.review_note) { %><div class="note"><strong>Owner’s note:</strong> <%= row.review_note %></div><% } %>
+<% if (errors.length) { %><div class="err" role="alert"><ul><% errors.forEach(e => { %><li><%= e %></li><% }) %></ul></div><% } %>
+<form method="post" action="/admin/<%= type %>/save" enctype="multipart/form-data">
+  <input type="hidden" name="_csrf" value="<%= csrf %>"><% if (row) { %><input type="hidden" name="id" value="<%= row.id %>"><% } %>
+  <div class="box">
+  <% t.fields.forEach(f => { const v = values[f.name]; const id = 'f_' + f.name; %>
+    <div class="fld">
+    <% if (f.type === 'checkbox') { %>
+      <label class="chk"><input type="checkbox" name="<%= f.name %>" value="1" <%= v ? 'checked' : '' %>><%= f.label %></label>
+    <% } else { %>
+      <label class="l" for="<%= id %>"><%= f.label %><%= f.required ? ' *' : '' %></label>
+      <% if (f.type === 'textarea') { %><textarea class="in" id="<%= id %>" name="<%= f.name %>"><%= v || '' %></textarea>
+      <% } else if (f.type === 'select') { %><select class="in" id="<%= id %>" name="<%= f.name %>"><% f.options.forEach(([k, n]) => { %><option value="<%= k %>" <%= v === k ? 'selected' : '' %>><%= n %></option><% }) %></select>
+      <% } else if (f.type === 'collection') { %><select class="in" id="<%= id %>" name="<%= f.name %>"><option value="">None</option><% collections.forEach(c => { %><option value="<%= c.id %>" <%= Number(v) === c.id ? 'selected' : '' %>><%= c.name %></option><% }) %></select>
+      <% } else if (f.type === 'colours') { %><textarea class="in" id="<%= id %>" name="<%= f.name %>" style="min-height:80px" placeholder="Peony, #C2185B&#10;Gold, #E2B45E"><%= (v || []).map(c => c.name + ', ' + c.hex).join('\n') %></textarea>
+      <% } else if (f.type === 'sizes') { %><div class="sizes" id="<%= id %>"><% SIZES.forEach(s => { const n = (v || {})[s]; %><label>Size <%= s %><input class="in" type="number" min="0" name="size_<%= s.replace(' ', '_') %>" value="<%= n === undefined ? '' : n %>" placeholder="—"></label><% }) %></div><p class="muted" style="font-size:13px;margin:6px 0 0">Leave a size empty if you don’t make it. Enter 0 to show it as sold out.</p>
+      <% } else if (f.type === 'images' || f.type === 'image') { const list = [].concat(v || []); %>
+        <% if (list.length) { %><div class="photos"><% list.forEach(src => { %><label><img src="<%= src %>" alt=""><span class="chk" style="font-size:13px"><input type="checkbox" name="keep" value="<%= src %>" checked>Keep</span></label><% }) %></div><% } %>
+        <div class="drop"><input id="<%= id %>" type="file" name="photos" accept="image/jpeg,image/png,image/webp" <%= f.type === 'images' ? 'multiple' : '' %>><p class="muted" style="font-size:13px;margin:8px 0 0">JPG, PNG or WebP, up to 8 MB each. Portrait photos (3:4) look best.<%= f.type === 'image' ? ' A new photo replaces the current one.' : '' %></p></div>
+      <% } else { %><input class="in" id="<%= id %>" name="<%= f.name %>" type="<%= f.type === 'number' ? 'number' : f.type === 'date' ? 'date' : 'text' %>" value="<%= v ?? '' %>" <%= f.type === 'number' ? 'min=0' : '' %>><% } %>
+    <% } %>
+    </div>
+  <% }) %>
+  </div>
+  <div class="actions">
+    <% if (row && (user.role === 'owner' || !row.is_live)) { %><button class="btn warn" form="delform" data-confirm="Delete this <%= t.one %> permanently?" style="margin-right:auto">Delete</button><% } %>
+    <button class="btn" name="mode" value="draft">Save draft</button>
+    <% if (user.role === 'owner') { %><button class="btn" name="mode" value="submit">Add to review queue</button><button class="btn pri" name="mode" value="publish">Save &amp; publish now</button>
+    <% } else { %><button class="btn pri" name="mode" value="submit">Submit for owner review</button><% } %>
+  </div>
+</form>
+<% if (row) { %><form id="delform" method="post" action="/admin/<%= type %>/<%= row.id %>/delete"><input type="hidden" name="_csrf" value="<%= csrf %>"></form><% } %>
+<%- include('_bottom') %>

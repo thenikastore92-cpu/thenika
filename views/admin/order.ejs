@@ -1,0 +1,29 @@
+<%- include('_top') %>
+<div class="top"><div><a href="/admin/orders" class="muted">← Orders</a><h1><%= o.number %></h1><p class="sub">Placed <%= new Date(o.created_at + 'Z').toLocaleString('en-IN') %></p></div>
+  <span class="pill p-<%= o.status %>" style="font-size:14px"><%= statusLabel(o.status) %></span></div>
+<% if (o.note && o.note.startsWith('Stock ran short')) { %><div class="err"><%= o.note %></div><% } %>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
+  <section class="box"><h2>Items</h2>
+    <table><% o.items.forEach(it => { %><tr><td><a href="/product/<%= it.slug %>" target="_blank" rel="noopener"><%= it.name %></a><br><span class="muted" style="font-size:13px"><%= [it.colour, (it.size === 'Free Size' ? 'Unstitched' : 'Size ' + it.size)].filter(Boolean).join(' · ') %></span></td><td>×<%= it.qty %></td><td><%= inr(it.total) %></td></tr><% }) %>
+    <tr><td colspan="2">Subtotal</td><td><%= inr(o.subtotal) %></td></tr>
+    <% if (o.discount) { %><tr><td colspan="2">Discount <%= o.coupon ? '(' + o.coupon + ')' : '' %></td><td>− <%= inr(o.discount) %></td></tr><% } %>
+    <tr><td colspan="2">Shipping</td><td><%= o.shipping ? inr(o.shipping) : 'Free' %></td></tr>
+    <% if (o.cod_fee) { %><tr><td colspan="2">COD fee</td><td><%= inr(o.cod_fee) %></td></tr><% } %>
+    <tr><td colspan="2"><strong>Total</strong></td><td><strong><%= inr(o.total) %></strong></td></tr></table>
+  </section>
+  <section class="box"><h2>Customer &amp; delivery</h2>
+    <p style="margin:0 0 12px"><strong><%= o.name %></strong><br><%= o.phone %> · <%= o.email %></p>
+    <% const msgs = { placed: `your order ${o.number} is received and we're getting it ready.`, confirmed: `your order ${o.number} is confirmed.`, packed: `your order ${o.number} is packed and will ship soon.`, shipped: `your order ${o.number} has been shipped! Tracking: `, delivered: `your order ${o.number} is delivered. We hope you love it! We'd be grateful for a review.`, cancelled: `your order ${o.number} has been cancelled.` };
+       const waC = wa.to(o.phone, `Hi ${o.name.split(' ')[0]}, this is ${st.store_name} — ${msgs[o.status] || `about your order ${o.number}.`}`); if (waC) { %>
+    <p style="margin:0 0 12px"><a class="btn sm wa" href="<%= waC %>" target="_blank" rel="noopener">WhatsApp customer (<%= statusLabel(o.status) %> update)</a></p><% } %>
+    <p style="margin:0 0 12px;white-space:pre-line"><%= [o.address1, o.address2, o.city + ', ' + o.state + ' ' + o.pincode].filter(Boolean).join('\n') %></p>
+    <p style="margin:0" class="muted">Payment: <%= o.pay_method === 'cod' ? 'Cash on delivery' : 'Online' %> · <span class="pill p-<%= o.pay_status %>"><%= { paid: 'Paid', cod: 'Collect on delivery', pending: 'Not paid', failed: 'Failed' }[o.pay_status] %></span><% if (o.rzp_payment_id) { %><br>Payment ID: <%= o.rzp_payment_id %><% } %></p>
+  </section>
+  <form class="box" method="post"><input type="hidden" name="_csrf" value="<%= csrf %>">
+    <h2>Update order</h2>
+    <div class="fld"><label class="l" for="s">Status</label><select class="in" id="s" name="status"><% STATUSES.forEach(([k, n]) => { %><option value="<%= k %>" <%= o.status===k?'selected':'' %>><%= n %></option><% }) %></select></div>
+    <div class="fld"><label class="l" for="n">Internal note (tracking number, courier…)</label><textarea class="in" id="n" name="note"><%= o.note || '' %></textarea></div>
+    <button class="btn pri">Save</button>
+  </form>
+</div>
+<%- include('_bottom') %>

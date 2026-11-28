@@ -1,0 +1,27 @@
+<% if (previewTheme) { %><div class="preview-note">You are previewing the <strong><%= THEMES[previewTheme].name %></strong> theme — customers still see <%= THEMES[st.theme].name %>. <a href="/theme-preview/off">End preview</a> · <a href="/admin/theme">Back to admin</a></div><% } %>
+<div class="topbar"><div class="wrap">
+  <span><% if (barOffer) { %>✦ <%= barOffer.title %><% if (barOffer.code) { %> · Code <b><%= barOffer.code %></b><% } %><% } else { %>✦ Free shipping on orders above <%= inr(st.free_ship_above) %><% } %></span>
+  <span><% if (st.whatsapp) { %>Order on WhatsApp: <%= st.whatsapp %><% } else { %>Handpicked unstitched salwar materials<% } %></span>
+</div></div>
+<header class="site-h">
+  <div class="wrap" style="position:relative">
+    <button class="ib menu-btn" aria-label="Menu" aria-expanded="false" data-toggle="nav"><%- IC.menu %></button>
+    <a href="/" class="logo" aria-label="<%= st.store_name %> home"><span class="t">The</span><span class="s">NiKa</span></a>
+    <nav class="nav" id="nav" aria-label="Shop">
+      <a href="/" class="<%= path==='/' ? 'on' : '' %>">Home</a>
+      <a href="/shop" class="<%= path==='/shop' ? 'on' : '' %>">Shop all</a>
+      <a href="/shop?sort=new">New arrivals</a>
+      <a href="/shop?cat=embroidered">Embroidered</a>
+      <a href="/shop?cat=printed">Printed</a>
+      <a href="/pages/about">About</a>
+    </nav>
+    <div class="tools">
+      <button class="ib" aria-label="Search" aria-expanded="false" data-toggle="search"><%- IC.search %></button>
+      <a href="/cart" class="ib" aria-label="Bag, <%= cartCount %> item<%= cartCount===1?'':'s' %>"><%- IC.bag %><% if (cartCount) { %><span class="count"><%= cartCount %></span><% } %></a>
+      <a href="/shop" class="btn" style="min-height:42px;padding:0 20px;margin-left:6px">Shop now</a>
+    </div>
+  </div>
+  <div class="search-row" id="search"><div class="wrap"><form action="/shop" role="search"><label class="sr" for="q">Search salwar materials</label><input class="f" id="q" name="q" placeholder="Search by colour, fabric or work — e.g. sage chanderi"><button class="btn">Search</button></form></div></div>
+</header>
+<% if (flash) { %><div class="flash" role="status"><%= flash %></div><% } %>
+<main id="main">

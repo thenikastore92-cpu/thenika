@@ -1,0 +1,18 @@
+<aside class="sum" aria-label="Order summary">
+  <h2>Order summary</h2>
+  <% if (back === 'checkout') { priced.lines.forEach(l => { %><div class="mini"><div class="ph" style="background:var(--t1)"><%- include('../partials/media', { m: img(l.product, 0, '84%'), alt: '' }) %></div><div style="flex:1;font-size:14px"><strong style="font-weight:500"><%= l.product.name %></strong><br><span class="muted"><%= [l.colour, l.size === 'Free Size' ? 'Unstitched' : l.size, 'Qty ' + l.qty].filter(Boolean).join(' · ') %></span></div><span><%= inr(l.total) %></span></div><% }) } %>
+  <form method="post" action="/cart/coupon" class="row" style="flex-wrap:nowrap;gap:8px"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="back" value="<%= back %>">
+    <% if (priced.offer) { %><span style="flex:1">Code <strong><%= priced.offer.code %></strong> applied</span><button class="link" name="remove" value="1" style="background:none;border:0;cursor:pointer;color:inherit">Remove</button>
+    <% } else { %><label class="sr" for="code">Coupon code</label><input id="code" name="code" class="f" placeholder="Coupon code" style="min-height:44px"><button class="btn ghost" style="min-height:44px;padding:0 16px">Apply</button><% } %>
+  </form>
+  <% if (priced.couponMsg) { %><p class="lowstock" style="margin:0" role="status"><%= priced.couponMsg %></p><% } %>
+  <dl>
+    <dt>Subtotal</dt><dd><%= inr(priced.subtotal) %></dd>
+    <% if (priced.discount) { %><dt>Discount</dt><dd>− <%= inr(priced.discount) %></dd><% } %>
+    <dt>Shipping</dt><dd><%= priced.shipping ? inr(priced.shipping) : 'Free' %></dd>
+    <% if (priced.codFee) { %><dt>Cash on delivery fee</dt><dd><%= inr(priced.codFee) %></dd><% } %>
+    <dt class="tot">Total</dt><dd class="tot"><%= inr(priced.total) %></dd>
+  </dl>
+  <% if (priced.shipping && st.free_ship_above) { %><p class="muted" style="margin:0;font-size:14px">Add <%= inr(Number(st.free_ship_above) - (priced.subtotal - priced.discount)) %> more for free shipping.</p><% } %>
+  <% if (back === 'cart') { %><a class="btn block" href="/checkout" <%= priced.allOk ? '' : 'aria-disabled=true' %>>Checkout securely</a><% } %>
+</aside>

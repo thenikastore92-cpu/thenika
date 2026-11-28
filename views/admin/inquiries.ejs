@@ -1,0 +1,23 @@
+<%- include('_top') %>
+<div class="top"><div><h1>Inquiries</h1><p class="sub">Every question customers send from the website lands here and on your WhatsApp. Reply on WhatsApp, then mark it done.</p></div>
+  <div class="tabs"><a href="/admin/inquiries" class="<%= !f ? 'on' : '' %>">Open first</a><% INQ_STATUS.forEach(([k, l]) => { %><a href="?status=<%= k %>" class="<%= f === k ? 'on' : '' %>"><%= l %></a><% }) %></div></div>
+<div class="tbl inq" style="margin-bottom:18px"><table>
+  <thead><tr><th>Customer</th><th>Message</th><th>Received</th><th>Status &amp; note</th></tr></thead>
+  <tbody>
+  <% if (!list.length) { %><tr><td colspan="4" class="muted">No inquiries here yet. Customers can write to you from the Contact page or “Ask a question” on any product.</td></tr><% } %>
+  <% list.forEach(i => { const r = reply(i); %><tr>
+    <td><strong><%= i.name %></strong><br><a href="tel:<%= i.phone %>"><%= i.phone %></a><% if (i.email) { %><br><a href="mailto:<%= i.email %>" style="font-size:13px"><%= i.email %></a><% } %>
+      <div class="row" style="margin-top:8px"><% if ((i.message || '').startsWith('[WhatsApp]')) { %><a class="btn sm wa" href="/admin/whatsapp?c=<%= encodeURIComponent(i.phone) %>">Open chat</a><% } else if (r) { %><a class="btn sm wa" href="<%= r %>" target="_blank" rel="noopener">Reply on WhatsApp</a><% } %></div></td>
+    <td><span class="muted" style="font-size:13px"><%= INQ_KINDS[i.kind] || 'Question' %><%= i.product_name ? ' · ' + i.product_name : '' %> · Ref Q<%= i.id %></span><div class="msg"><%= i.message %></div></td>
+    <td class="muted" style="font-size:13px;white-space:nowrap"><%= i.created_at.slice(0, 16) %><% if (i.by_name) { %><br>Handled by <%= i.by_name %><% } %></td>
+    <td><form method="post" action="/admin/inquiries/<%= i.id %>" style="display:grid;gap:6px;min-width:200px"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="f" value="<%= f %>">
+      <select class="in sm" name="status" aria-label="Status"><% INQ_STATUS.forEach(([k, l]) => { %><option value="<%= k %>" <%= i.status === k ? 'selected' : '' %>><%= l %></option><% }) %></select>
+      <input class="in sm" name="note" value="<%= i.note || '' %>" placeholder="Note (e.g. sent photos)" aria-label="Note"><button class="btn sm">Save</button></form></td>
+  </tr><% }) %></tbody>
+</table></div>
+<section class="box"><h2>WhatsApp chats started from the website — last 30 days (<%= clickTotal %>)</h2>
+  <p class="muted" style="margin-top:-6px">When a customer taps “Order on WhatsApp”, the chat opens on your phone. This shows which sets they asked about most.</p>
+  <% if (!clicks.length) { %><p class="muted">None yet.</p><% } %>
+  <table><% clicks.forEach(c => { %><tr><td><%= c.product_name %></td><td><strong><%= c.n %></strong></td></tr><% }) %></table>
+</section>
+<%- include('_bottom') %>

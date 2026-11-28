@@ -1,0 +1,37 @@
+<%- include('../partials/head') %><%- include('../partials/header') %>
+<div class="wrap two">
+  <div class="main">
+    <ol class="steps"><li>Bag</li><li class="on">Details &amp; payment</li><li>Done</li></ol>
+    <h1 style="font-size:calc(40px * var(--hsize));margin-bottom:20px">Checkout</h1>
+    <% if (errors.length) { %><div class="alert" role="alert"><ul><% errors.forEach(e => { %><li><%= e %></li><% }) %></ul></div><% } %>
+    <form method="post" action="/checkout" id="co">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <h2 style="font-size:calc(26px * var(--hsize));margin:8px 0 14px">Contact</h2>
+      <div class="grid2">
+        <div class="field" style="grid-column:1/-1"><label class="lbl" for="name">Full name</label><input class="f" id="name" name="name" autocomplete="name" required value="<%= form.name || '' %>"></div>
+        <div class="field"><label class="lbl" for="email">Email</label><input class="f" id="email" name="email" type="email" autocomplete="email" required value="<%= form.email || '' %>"></div>
+        <div class="field"><label class="lbl" for="phone">Mobile number</label><input class="f" id="phone" name="phone" type="tel" autocomplete="tel" inputmode="numeric" required value="<%= form.phone || '' %>"></div>
+      </div>
+      <h2 style="font-size:calc(26px * var(--hsize));margin:12px 0 14px">Delivery address</h2>
+      <div class="grid2">
+        <div class="field" style="grid-column:1/-1"><label class="lbl" for="a1">House / flat, street</label><input class="f" id="a1" name="address1" autocomplete="address-line1" required value="<%= form.address1 || '' %>"></div>
+        <div class="field" style="grid-column:1/-1"><label class="lbl" for="a2">Area, landmark (optional)</label><input class="f" id="a2" name="address2" autocomplete="address-line2" value="<%= form.address2 || '' %>"></div>
+        <div class="field"><label class="lbl" for="city">City</label><input class="f" id="city" name="city" autocomplete="address-level2" required value="<%= form.city || '' %>"></div>
+        <div class="field"><label class="lbl" for="state">State</label><input class="f" id="state" name="state" autocomplete="address-level1" required value="<%= form.state || '' %>"></div>
+        <div class="field"><label class="lbl" for="pin">PIN code</label><input class="f" id="pin" name="pincode" autocomplete="postal-code" inputmode="numeric" maxlength="6" required value="<%= form.pincode || '' %>"></div>
+      </div>
+      <h2 style="font-size:calc(26px * var(--hsize));margin:12px 0 14px">Payment</h2>
+      <% if (payMode !== 'off') { %>
+      <label class="pm"><input type="radio" name="method" value="online" <%= method!=='cod'?'checked':'' %> data-method><span><strong style="font-weight:500">Pay online</strong><small>UPI, credit / debit cards, net banking and wallets — secured by Razorpay</small></span></label>
+      <% } %>
+      <% if (st.cod_enabled === '1') { %>
+      <label class="pm"><input type="radio" name="method" value="cod" <%= method==='cod'||payMode==='off'?'checked':'' %> data-method><span><strong style="font-weight:500">Cash on delivery</strong><small>Pay in cash or UPI when it arrives<%= Number(st.cod_fee) ? ' · ' + inr(st.cod_fee) + ' fee' : '' %></small></span></label>
+      <% } %>
+      <% if (payMode === 'demo') { %><p class="demo">Test mode: online payment keys are not set up yet, so “Pay online” opens a practice payment screen. No money is taken.</p><% } %>
+      <button class="btn block" style="margin-top:12px"><%= method === 'cod' ? 'Place order · ' + inr(priced.total) : 'Continue to payment · ' + inr(priced.total) %></button>
+      <p class="muted" style="font-size:13px;text-align:center">By placing your order you agree to our <a class="link" href="/pages/terms">terms</a> and <a class="link" href="/pages/returns">return policy</a>.</p>
+    </form>
+  </div>
+  <%- include('summary', { priced, back: 'checkout' }) %>
+</div>
+<%- include('../partials/footer') %>
