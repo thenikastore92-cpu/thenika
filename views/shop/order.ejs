@@ -19,6 +19,7 @@
   <% const waO = wa.owner(`Hi ${st.store_name}! I just placed order ${o.number} (${inr(o.total)}, ${o.pay_method === 'cod' ? 'Cash on delivery' : 'paid online'}).\nName: ${o.name}\nPhone: ${o.phone}\nItems: ${o.items.map(it => it.name + ' x' + it.qty).join(', ')}\nTrack: ${siteUrl}/order/${o.number}?t=${o.token}`); if (waO) { %>
   <a class="btn accent" href="<%= waO %>" target="_blank" rel="noopener"><span class="dot" style="background:#1F9D57"><%- IC.wa %></span>Send order details on WhatsApp</a><% } %>
   <p class="muted" style="font-size:14px">Bookmark this page to check your order status.</p>
+  <% if (!gift) { %><div class="giftbox" style="max-width:520px"><b>Love your new set? Share The Nika 💛</b><p class="muted" style="margin:6px 0 12px">Join Nika Circle — friends get <%= st.ref_friend_pct || 10 %>% off, you get <%= inr(Number(st.ref_reward || 200)) %> off for each friend who orders, plus birthday &amp; anniversary treats.</p><a class="btn accent" href="/circle">Get my referral code</a></div><% } %>
   <a class="btn" href="/shop">Continue shopping</a>
 </div></div>
 <%- include('../partials/footer') %>
