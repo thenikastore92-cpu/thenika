@@ -26,7 +26,7 @@ ufw allow OpenSSH && ufw allow 80/tcp && ufw allow 443/tcp && ufw --force enable
 
 say "Downloading the website"
 id -u nika >/dev/null 2>&1 || useradd --system --create-home --home-dir /home/nika --shell /usr/sbin/nologin nika
-if [ -d "$APP/.git" ]; then git -C "$APP" pull --ff-only; else git clone "$REPO" "$APP"; fi
+if [ -d "$APP/.git" ]; then git -c safe.directory="$APP" -C "$APP" pull --ff-only; else git clone "$REPO" "$APP"; fi
 cd "$APP" && npm ci --omit=dev || npm install --omit=dev
 
 if [ ! -f "$APP/.env" ]; then
