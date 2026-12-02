@@ -105,7 +105,7 @@ const q = {
 
 const DEFAULT_SETTINGS = {
   store_name: 'The Nika',
-  whatsapp: '7305807108',
+  whatsapp: '9843975259',
   theme: 'auto',
   wa_bot: '1',
   wa_order_updates: '1',
